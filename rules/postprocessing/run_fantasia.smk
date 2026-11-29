@@ -146,8 +146,8 @@ rule fantasia_annotate:
         fi
 
         mkdir -p {params.outdir}
-        OUTDIR=$(readlink -f {params.outdir})
-        PROTEINS=$(readlink -f {input.proteins})
+        OUTDIR=$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' {params.outdir})
+        PROTEINS=$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' {input.proteins})
 
         # Chunk working dirs go to the node-local disk
         source {script_dir}/tmp_dir.sh

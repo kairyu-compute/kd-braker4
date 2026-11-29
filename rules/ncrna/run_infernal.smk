@@ -47,9 +47,9 @@ rule run_cmscan:
         set -euo pipefail
         mkdir -p $(dirname {output.tblout})
 
-        RFAM_CM=$(readlink -f {input.rfam_cm})
-        RFAM_CLANIN=$(readlink -f {input.rfam_clanin})
-        GENOME_ABS=$(readlink -f {input.genome})
+        RFAM_CM=$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' {input.rfam_cm})
+        RFAM_CLANIN=$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' {input.rfam_clanin})
+        GENOME_ABS=$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' {input.genome})
 
         echo "[INFO] Running Infernal cmscan against Rfam..." > {log}
         echo "[INFO] Rfam CM: $RFAM_CM" >> {log}
@@ -91,7 +91,7 @@ rule run_cmscan:
         # Record software version
         VERSIONS_FILE=output/{wildcards.sample}/software_versions.tsv
         INFERNAL_VER=$(cmscan -h 2>&1 | head -2 | tail -1 | sed 's/.*INFERNAL //' | sed 's/ .*//' || echo "unknown")
-        ( flock 9; printf "Infernal\t%s\n" "$INFERNAL_VER" >> "$VERSIONS_FILE" ) 9>"$VERSIONS_FILE.lock"
+        ( if command -v flock >/dev/null 2>&1; then flock 9; fi; printf "Infernal\t%s\n" "$INFERNAL_VER" >> "$VERSIONS_FILE" ) 9>"$VERSIONS_FILE.lock"
         """
 
 

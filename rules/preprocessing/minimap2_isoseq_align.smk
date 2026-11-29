@@ -104,7 +104,7 @@ rule minimap2_isoseq_align:
         # Record software version
         VERSIONS_FILE=output/{wildcards.sample}/software_versions.tsv
         MM2_VER=$(minimap2 --version 2>&1 || echo "unknown")
-        ( flock 9; printf "minimap2\t%s\n" "$MM2_VER" >> "$VERSIONS_FILE" ) 9>"$VERSIONS_FILE.lock"
+        ( if command -v flock >/dev/null 2>&1; then flock 9; fi; printf "minimap2\t%s\n" "$MM2_VER" >> "$VERSIONS_FILE" ) 9>"$VERSIONS_FILE.lock"
 
         # Report
         REPORT_DIR=output/{wildcards.sample}

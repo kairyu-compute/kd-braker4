@@ -165,7 +165,7 @@ rule run_omark:
     shell:
         r"""
         set -euo pipefail
-        OUTDIR=$(readlink -f output/{wildcards.sample}/omark)
+        OUTDIR=$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' output/{wildcards.sample}/omark)
 
         # OMArk reads the NCBI taxonomy through ete3. ete3 (3.1.3) never reads
         # a taxdump.tar.gz from ~/.etetoolkit: without a database it fetches
@@ -233,9 +233,9 @@ rule run_omark:
 
         # Record software versions
         VERSIONS_FILE=output/{wildcards.sample}/software_versions.tsv
-        OMARK_VER=$(pip show omark 2>/dev/null | grep -oP '^Version: \K.*' || true)
+        OMARK_VER=$(pip show omark 2>/dev/null | perl -ne 'if (/^Version:\s*(.+)/) {{ print qq($1\n); exit }}' || true)
         OMAMER_VER=$(omamer --version 2>&1 | head -1 || true)
-        ( flock 9
+        ( if command -v flock >/dev/null 2>&1; then flock 9; fi
           printf "OMArk\t%s\n" "$OMARK_VER" >> "$VERSIONS_FILE"
           printf "OMAmer\t%s\n" "$OMAMER_VER" >> "$VERSIONS_FILE"
         ) 9>"$VERSIONS_FILE.lock"

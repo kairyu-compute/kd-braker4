@@ -244,7 +244,7 @@ def format_bbc_decisions(passes, mode):
     pieces = []
     for p in passes:
         label = p["label"] or "pass"
-        pieces.append(f"**{label}** — " + _one(p))
+        pieces.append(f"**{label}** - " + _one(p))
     return (
         "best_by_compleasm (Brůna, Gabriel & Hoff, 2025) was applied in three passes "
         "using compleasm (Huang & Li, 2023) in protein mode: " + " | ".join(pieces) + "."
@@ -303,7 +303,7 @@ def generate_methods_text(workdir, mode, mode_note=""):
     parts = []
 
     def _count_unique_genes(gtf_path):
-        """Count unique gene_id values — robust across GTF variants."""
+        """Count unique gene_id values - robust across GTF variants."""
         if not os.path.exists(gtf_path):
             return 0
         gids = set()
@@ -535,7 +535,7 @@ def generate_methods_text(workdir, mode, mode_note=""):
                 f"yielded {n_good:,} training gene candidates."
             )
     else:
-        # ET / EP — our own filter_genemark rule wrote these paths
+        # ET / EP - our own filter_genemark rule wrote these paths
         for gff_path in [
             os.path.join(d, "genemark", "genemark.f.good.gtf"),
             os.path.join(d, "GeneMark-EP", "genemark.f.good.gtf"),
@@ -548,7 +548,7 @@ def generate_methods_text(workdir, mode, mode_note=""):
                 )
                 break
 
-    # Etraining filtering — runs BEFORE DIAMOND redundancy removal (post
+    # Etraining filtering - runs BEFORE DIAMOND redundancy removal (post
     # BRAKER_PARITY_AUDIT.md Cluster A fix #7). The report must describe the
     # pipeline steps in their actual execution order: etraining → DIAMOND.
     etrain_file = os.path.join(d, "etraining_gene_count.txt")
@@ -579,8 +579,8 @@ def generate_methods_text(workdir, mode, mode_note=""):
     # downsampler dropped genes in between.
     #
     # The downsample rule writes one of two formats to the counter file:
-    #   "N -> M (removed: ...)"      — normal case
-    #   "Skipped: X% single-exon genes" — 80%-single-exon skip path
+    #   "N -> M (removed: ...)"      - normal case
+    #   "Skipped: X% single-exon genes" - 80%-single-exon skip path
     # We handle both so the reader always sees what happened.
     ds_file = os.path.join(d, "downsample_gene_count.txt")
     if os.path.exists(ds_file):
@@ -1054,7 +1054,7 @@ def collect_benchmarks(workdir):
     import glob as globmod
     benchmarks = []
 
-    # Find benchmark dir — could be benchmarks/{sample}/ or ../benchmarks/{sample}/
+    # Find benchmark dir - could be benchmarks/{sample}/ or ../benchmarks/{sample}/
     bench_dirs = []
     parent = os.path.dirname(workdir.rstrip("/"))
     sample = os.path.basename(workdir.rstrip("/"))
@@ -1115,8 +1115,8 @@ def generate_benchmark_plot(benchmarks, outdir):
     """Generate publication-quality resource consumption plots.
 
     Creates a two-panel figure:
-      Left:  Wall clock vs CPU time (minutes) — horizontal bars
-      Right: Peak RAM usage (GB) — horizontal bars
+      Left:  Wall clock vs CPU time (minutes) - horizontal bars
+      Right: Peak RAM usage (GB) - horizontal bars
 
     Returns the path to the PNG file, or None if matplotlib is unavailable.
     """
@@ -1344,10 +1344,10 @@ def generate_html(sample_name, mode, methods_text, citations, images, qc_data, b
     result_files = [
         ("braker.gtf", "Gene predictions (GTF)"),
         ("braker.gff3", "Gene predictions (GFF3)"),
-        ("braker_with_ncRNA.gff3", "Genes + ncRNA (GFF3; rRNA, tRNA, snoRNA, snRNA, miRNA, lncRNA — only when run_ncrna=1)"),
-        ("braker.go.gff3", "Gene predictions with FANTASIA GO terms (GFF3 Ontology_term attribute on mRNA + gene features — only when run_fantasia=1)"),
-        ("braker_with_ncRNA.go.gff3", "Genes + ncRNA + FANTASIA GO terms (GFF3 — only when run_fantasia=1 and run_ncrna=1)"),
-        ("fantasia_go_terms.tsv", "FANTASIA per-transcript GO term table (transcript_id, go_id, go_name, go_namespace, reliability_index — only when run_fantasia=1)"),
+        ("braker_with_ncRNA.gff3", "Genes + ncRNA (GFF3; rRNA, tRNA, snoRNA, snRNA, miRNA, lncRNA - only when run_ncrna=1)"),
+        ("braker.go.gff3", "Gene predictions with FANTASIA GO terms (GFF3 Ontology_term attribute on mRNA + gene features - only when run_fantasia=1)"),
+        ("braker_with_ncRNA.go.gff3", "Genes + ncRNA + FANTASIA GO terms (GFF3 - only when run_fantasia=1 and run_ncrna=1)"),
+        ("fantasia_go_terms.tsv", "FANTASIA per-transcript GO term table (transcript_id, go_id, go_name, go_namespace, reliability_index - only when run_fantasia=1)"),
         ("braker.aa", "Protein sequences (FASTA)"),
         ("braker.codingseq", "Coding sequences (FASTA)"),
         ("braker_utr.gtf", "Gene predictions with UTR features"),
@@ -1446,7 +1446,7 @@ def generate_html(sample_name, mode, methods_text, citations, images, qc_data, b
 </table>
 """
 
-    # Methods section — one cohesive paragraph
+    # Methods section - one cohesive paragraph
     if methods_text:
         methods_html = methods_text
         methods_html = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", methods_html)

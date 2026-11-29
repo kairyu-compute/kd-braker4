@@ -53,9 +53,9 @@ rule run_genemark_es:
         mkdir -p {params.outdir}
         WORKDIR=$(pwd)
 
-        GENOME_ABS=$(readlink -f {input.genome})
-        LOG_FILE_ABS=$(readlink -f {output.log_file})
-        LOG_ABS=$(readlink -f {log})
+        GENOME_ABS=$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' {input.genome})
+        LOG_FILE_ABS=$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' {output.log_file})
+        LOG_ABS=$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' {log})
 
         : > $LOG_ABS
         source {script_dir}/tmp_dir.sh
@@ -112,12 +112,12 @@ rule run_genemark_es:
 
         # Record software versions
         VERSIONS_FILE=output/{wildcards.sample}/software_versions.tsv
-        GM_VER=$(grep -m1 '# GeneMark-ES Suite version' $(which gmes_petap.pl) 2>/dev/null | grep -oP 'version \K\S+' || true)
+        GM_VER=$(grep -m1 '# GeneMark-ES Suite version' $(which gmes_petap.pl) 2>/dev/null | perl -ne 'if (/version\s+(\S+)/) {{ print qq($1\n); exit }}' || true)
         GM_COMMIT=$(grep 'refs/remotes/origin/main' /opt/ETP/.git/packed-refs 2>/dev/null | awk '{{print substr($1,1,7)}}' || true)
         if [ -n "$GM_VER" ]; then
-            ( flock 9; printf "GeneMark-ES\t%s (commit %s)\n" "$GM_VER" "$GM_COMMIT" >> "$VERSIONS_FILE" ) 9>"$VERSIONS_FILE.lock"
+            ( if command -v flock >/dev/null 2>&1; then flock 9; fi; printf "GeneMark-ES\t%s (commit %s)\n" "$GM_VER" "$GM_COMMIT" >> "$VERSIONS_FILE" ) 9>"$VERSIONS_FILE.lock"
         else
-            ( flock 9; printf "GeneMark-ES\tcommit %s\n" "$GM_COMMIT" >> "$VERSIONS_FILE" ) 9>"$VERSIONS_FILE.lock"
+            ( if command -v flock >/dev/null 2>&1; then flock 9; fi; printf "GeneMark-ES\tcommit %s\n" "$GM_COMMIT" >> "$VERSIONS_FILE" ) 9>"$VERSIONS_FILE.lock"
         fi
 
         # Report

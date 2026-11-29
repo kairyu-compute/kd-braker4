@@ -62,7 +62,7 @@ rule bam2hints:
         # Record software version (bam2hints is part of AUGUSTUS)
         VERSIONS_FILE=output/{wildcards.sample}/software_versions.tsv
         SAM_VER=$(samtools --version 2>&1 | head -1 | awk '{{print $2}}' || true)
-        ( flock 9; printf "SAMtools\t%s\n" "$SAM_VER" >> "$VERSIONS_FILE" ) 9>"$VERSIONS_FILE.lock"
+        ( if command -v flock >/dev/null 2>&1; then flock 9; fi; printf "SAMtools\t%s\n" "$SAM_VER" >> "$VERSIONS_FILE" ) 9>"$VERSIONS_FILE.lock"
 
         # Report
         REPORT_DIR=output/{wildcards.sample}

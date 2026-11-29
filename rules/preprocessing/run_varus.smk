@@ -80,7 +80,7 @@ rule run_varus:
         finalDir=$WORKDIR/{params.varus_dir}
         BAM_ABS=$WORKDIR/{output.bam}
         mkdir -p "$finalDir" "$(dirname $WORKDIR/{log})"
-        GENOME_ABS=$(readlink -f {input.genome})
+        GENOME_ABS=$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' {input.genome})
 
         # pyVARUS works on the node-local disk; downloads are not known in
         # advance, hence the fixed 50 GB on top of the index.
@@ -110,7 +110,7 @@ rule run_varus:
         # Record software version
         VERSIONS_FILE=output/{wildcards.sample}/software_versions.tsv
         VARUS_VERSION=$(varus --version 2>/dev/null | grep -oE '[0-9]+\.[0-9]+[0-9a-z.]*' | head -n 1 || true)
-        ( flock 9; printf "pyVARUS\t%s\n" "${{VARUS_VERSION:-unknown}}" >> "$VERSIONS_FILE" ) 9>"$VERSIONS_FILE.lock"
+        ( if command -v flock >/dev/null 2>&1; then flock 9; fi; printf "pyVARUS\t%s\n" "${{VARUS_VERSION:-unknown}}" >> "$VERSIONS_FILE" ) 9>"$VERSIONS_FILE.lock"
 
         # Report
         REPORT_DIR=output/{wildcards.sample}
@@ -130,7 +130,7 @@ rule run_varus:
         #       Coverage.csv, RunStatistics.csv, introns.gff (small, diagnostic).
         # Fallback only; on scratch the EXIT trap removes the work dir.
         if [ -z "$SCRATCH" ]; then
-            VARUS_DIR_ABS=$(readlink -f output/{wildcards.sample}/varus)
+            VARUS_DIR_ABS=$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' output/{wildcards.sample}/varus)
             rm -rf "$VARUS_DIR_ABS/batches"    2>/dev/null || true
             rm -rf "$VARUS_DIR_ABS/genome"     2>/dev/null || true
             rm -f  "$VARUS_DIR_ABS/VARUS.bam"  2>/dev/null || true

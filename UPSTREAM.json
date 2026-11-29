@@ -1,0 +1,12 @@
+{
+  "package": "kelpiegene",
+  "version": "0.1.0rc1",
+  "upstream_name": "BRAKER4",
+  "upstream_repo": "https://github.com/Gaius-Augustus/BRAKER4",
+  "upstream_branch": "main",
+  "upstream_commit": "04eeedbdabe3148504f02dfe1fc8bd97ae6286f5",
+  "upstream_latest_tag": "v0.8.1-beta",
+  "upstream_latest_tag_commit": "c2b09ff1395b810b226f859495f0b1c5f3514793",
+  "license": "MIT",
+  "genemark_policy": "strictly_external_never_bundled"
+}

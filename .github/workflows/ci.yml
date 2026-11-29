@@ -1,0 +1,48 @@
+name: KelpieGene Three-Platform Verification CI
+
+on:
+  push:
+    branches: ["main", "release/**"]
+    tags: ["v*"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: verify (${{ matrix.label }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15
+            label: macos-arm64
+          - os: ubuntu-24.04-arm
+            label: linux-arm64
+          - os: ubuntu-24.04
+            label: linux-x86_64
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Setup uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+
+      - name: Run KelpieGene CLI doctor, memory budget, and Snakemake DAG dry-run checks
+        shell: bash
+        run: |
+          chmod +x bin/kelpiegene
+          uv run --no-project --python 3.12 --with "snakemake==8.18.2" --with "pandas>=2.2.3,<3" --with pytest --with pytest-timeout --with intervaltree --with biopython --with matplotlib -- bash -c '
+            set -euo pipefail
+            python3 -m kelpiegene --version
+            python3 -m kelpiegene --doctor --memory-budget auto
+            python3 -m kelpiegene --doctor --json --memory-budget 512M > /tmp/kelpie_doctor_512m.json
+            python3 -c "import json; d=json.load(open(\"/tmp/kelpie_doctor_512m.json\")); assert d[\"status\"]==\"ok\" and d[\"resources\"][\"mem_mb\"]==512 and d[\"resources\"][\"safe_cores\"]<=2"
+            pytest tests/test_kelpiegene_cli.py -v --timeout=60
+            pytest tests/ --ignore=tests/test_kelpiegene_cli.py -q --timeout=30
+          '

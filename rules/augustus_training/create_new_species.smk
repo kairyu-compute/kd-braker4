@@ -54,7 +54,7 @@ rule create_new_species:
         # Use file-based locking to prevent race conditions when creating species
         LOCKFILE="$AUGUSTUS_CONFIG_PATH/species/.species_creation.lock"
         exec 200>"$LOCKFILE"
-        flock -x 200
+        if command -v flock >/dev/null 2>&1; then flock -x 200; fi
 
         echo "[INFO] Lock acquired for species creation"
         echo "[INFO] AUGUSTUS_CONFIG_PATH set to: $AUGUSTUS_CONFIG_PATH"
@@ -90,14 +90,14 @@ rule create_new_species:
         if [ "{params.translation_table}" != "1" ]; then
             SPECIES_PARAMS="$AUGUSTUS_CONFIG_PATH/species/{params.species_name}/{params.species_name}_parameters.cfg"
             if grep -q "^translation_table" "$SPECIES_PARAMS"; then
-                sed -i "s#^translation_table\s\+\S\+#translation_table {params.translation_table}#" "$SPECIES_PARAMS"
+                perl -pi -e 's/^translation_table\s+\S+/translation_table {params.translation_table}/' "$SPECIES_PARAMS"
             else
                 echo "translation_table {params.translation_table}" >> "$SPECIES_PARAMS"
             fi
             if [ "{params.translation_table}" = "6" ]; then
-                sed -i "s#^\(/Constant/amberprob\s\+\)\S\+#\10#" "$SPECIES_PARAMS"
-                sed -i "s#^\(/Constant/ochreprob\s\+\)\S\+#\10#" "$SPECIES_PARAMS"
-                sed -i "s#^\(/Constant/opalprob\s\+\)\S\+#\11#" "$SPECIES_PARAMS"
+                perl -pi -e 's#^(/Constant/amberprob\s+)\S+#${{1}}0#' "$SPECIES_PARAMS"
+                perl -pi -e 's#^(/Constant/ochreprob\s+)\S+#${{1}}0#' "$SPECIES_PARAMS"
+                perl -pi -e 's#^(/Constant/opalprob\s+)\S+#${{1}}1#' "$SPECIES_PARAMS"
             fi
             echo "[INFO] Set translation_table {params.translation_table} and stop codon probabilities:"
             grep -E "^(translation_table|/Constant/(amber|ochre|opal)prob)" "$SPECIES_PARAMS"
@@ -111,6 +111,6 @@ rule create_new_species:
         ls -la "$AUGUSTUS_CONFIG_PATH/species/{params.species_name}" | head -10 || true
 
         # Release lock
-        flock -u 200
+        if command -v flock >/dev/null 2>&1; then flock -u 200; fi
         rm -f "$LOCKFILE"
         """

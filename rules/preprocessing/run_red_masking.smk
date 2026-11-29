@@ -37,9 +37,9 @@ rule run_red_masking:
         set -euo pipefail
 
         mkdir -p $(dirname {log})
-        LOG_ABS=$(readlink -f {log})
-        GENOME_ABS=$(readlink -f {input.genome})
-        OUTDIR_ABS=$(readlink -f $(dirname {output.masked_genome}))
+        LOG_ABS=$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' {log})
+        GENOME_ABS=$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' {input.genome})
+        OUTDIR_ABS=$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' $(dirname {output.masked_genome}))
         mkdir -p "$OUTDIR_ABS"
 
         # [paths] tmp_dir when set, else /tmp
@@ -85,7 +85,7 @@ rule run_red_masking:
         # Record software version
         VERSIONS_FILE="$(dirname "$OUTDIR_ABS")/software_versions.tsv"
         RED_VER=$(Red 2>&1 | head -1 || echo "Red 2018.09.10")
-        ( flock 9; printf "Red\t%s\n" "$RED_VER" >> "$VERSIONS_FILE" ) 9>"$VERSIONS_FILE.lock"
+        ( if command -v flock >/dev/null 2>&1; then flock 9; fi; printf "Red\t%s\n" "$RED_VER" >> "$VERSIONS_FILE" ) 9>"$VERSIONS_FILE.lock"
 
         # Report
         REPORT_DIR_ABS=$(dirname "$OUTDIR_ABS")

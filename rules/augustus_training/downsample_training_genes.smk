@@ -90,11 +90,11 @@ rule downsample_training_genes:
         # (high fraction indicates the organism genuinely has many intronless genes, e.g. some
         # fungi/protists; downsampling would incorrectly remove legitimate single-exon training genes)
         if [ "{params.skip}" = "True" ]; then
-            echo "[INFO] Downsampling disabled via skip_single_exon_downsampling — skipping"
+            echo "[INFO] Downsampling disabled via skip_single_exon_downsampling - skipping"
             cp {output.gtf_for_downsample} {output.gtf_downsampled}
             echo "Skipped: skip_single_exon_downsampling=1" > {output.downsample_log}
         elif [ "$SINGLE_PCT" -ge {params.skip_threshold} ]; then
-            echo "[INFO] >= {params.skip_threshold}% single-exon genes detected — skipping downsampling"
+            echo "[INFO] >= {params.skip_threshold}% single-exon genes detected - skipping downsampling"
             cp {output.gtf_for_downsample} {output.gtf_downsampled}
             echo "Skipped: $SINGLE_PCT% single-exon genes >= threshold {params.skip_threshold}%" > {output.downsample_log}
         else

@@ -123,7 +123,7 @@ rule collect_results:
         echo "[INFO] Collecting results for sample {params.sample}..."
 
         # --- Copy genome if pipeline modified it (masking or header cleaning) ---
-        GENOME_PATH=$(readlink -f "$OUTDIR/genome.fa" 2>/dev/null || echo "unknown")
+        GENOME_PATH=$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$OUTDIR/genome.fa" 2>/dev/null || echo "unknown")
         echo "$GENOME_PATH" > "$RESULTS/genome_path.txt"
         COPY_GENOME=false
         if [ -f "$OUTDIR/preprocessing/.masking_complete" ]; then
@@ -187,7 +187,7 @@ rule collect_results:
             cp "$OUTDIR/busco/busco_summary.txt" "$RESULTS/quality_control/"
         fi
         # Copy full BUSCO output directories (genome + proteins short summaries).
-        # Skipped entirely when BUSCO didn't run (skip_busco = 1) — otherwise the
+        # Skipped entirely when BUSCO didn't run (skip_busco = 1) - otherwise the
         # `find` on a missing directory returns exit code 1, which pipefail
         # propagates through `| head -1`, killing the script under set -e.
         if [ -d "$OUTDIR/busco" ]; then
@@ -206,7 +206,7 @@ rule collect_results:
             cp "$OUTDIR/compleasm_proteins/summary.txt" "$RESULTS/quality_control/compleasm_summary.txt"
         fi
 
-        # Compleasm (genome) — preserve directory structure so report can find it
+        # Compleasm (genome) - preserve directory structure so report can find it
         if [ -f "$OUTDIR/compleasm_genome_out/summary.txt" ]; then
             mkdir -p "$RESULTS/quality_control/compleasm_genome_out"
             cp "$OUTDIR/compleasm_genome_out/summary.txt" "$RESULTS/quality_control/compleasm_genome_out/summary.txt"

@@ -206,7 +206,7 @@ ACCURACY_SKIP
             K_FOLD=8
             if [ $GENES_TRAIN_TRAIN -lt 400 ]; then
                 # Too few genes for meaningful optimization
-                echo "[WARNING] Only $GENES_TRAIN_TRAIN training genes — too few for robust k-fold optimization" | tee -a {output.optimize_log}
+                echo "[WARNING] Only $GENES_TRAIN_TRAIN training genes - too few for robust k-fold optimization" | tee -a {output.optimize_log}
                 K_FOLD=2
             else
                 # Find largest k where each bucket has >= 200 genes, up to #CPUs
@@ -225,9 +225,9 @@ ACCURACY_SKIP
             echo "[INFO] Working directory for buckets: $OPTIMIZE_TMP" | tee -a {output.optimize_log}
 
             # Convert paths to absolute before changing directory
-            TRAIN_TRAIN_ABS=$(readlink -f {output.gb_train_train})
-            TRAIN_TEST_ABS=$(readlink -f {output.gb_train_test})
-            LOG_ABS=$(readlink -f {output.optimize_log})
+            TRAIN_TRAIN_ABS=$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' {output.gb_train_train})
+            TRAIN_TEST_ABS=$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' {output.gb_train_test})
+            LOG_ABS=$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' {output.optimize_log})
 
             # Change to temporary directory so optimize_augustus.pl creates buckets there
             cd "$OPTIMIZE_TMP"

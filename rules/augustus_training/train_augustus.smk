@@ -68,7 +68,7 @@ rule train_augustus:
 
         # Step 1: Set stopCodonExcludedFromCDS to true
         echo "[INFO] Setting stopCodonExcludedFromCDS to true" | tee -a {output.training_log}
-        sed -i 's/^\(stopCodonExcludedFromCDS\s\+\)\S\+/\1true/' {params.species_params}
+        perl -pi -e 's/^(stopCodonExcludedFromCDS\s+)\S+/${{1}}true/' {params.species_params}
 
         # Step 2: Run etraining with stopCodonExcludedFromCDS=true
         echo "[INFO] Running etraining (first pass, stopCodonExcludedFromCDS=true)..." | tee -a {output.training_log}
@@ -93,7 +93,7 @@ rule train_augustus:
         # Step 4: If error rate >= 0.5, set stopCodonExcludedFromCDS to false and re-run
         if awk "BEGIN {{exit !($ERROR_RATE >= 0.5)}}"; then
             echo "[INFO] Error rate >= 0.5, setting stopCodonExcludedFromCDS to false" | tee -a {output.training_log}
-            sed -i 's/^\(stopCodonExcludedFromCDS\s\+\)\S\+/\1false/' {params.species_params}
+            perl -pi -e 's/^(stopCodonExcludedFromCDS\s+)\S+/${{1}}false/' {params.species_params}
 
             echo "[INFO] Running etraining (second pass, stopCodonExcludedFromCDS=false)..." | tee -a {output.training_log}
             etraining --species={params.species_name} --AUGUSTUS_CONFIG_PATH=$AUGUSTUS_CONFIG_PATH \
@@ -132,16 +132,16 @@ rule train_augustus:
             fi
         fi
 
-        sed -i "s#^\(/Constant/amberprob\s\+\)\S\+#\1$FREQ_TAG#" {params.species_params}
-        sed -i "s#^\(/Constant/ochreprob\s\+\)\S\+#\1$FREQ_TAA#" {params.species_params}
-        sed -i "s#^\(/Constant/opalprob\s\+\)\S\+#\1$FREQ_TGA#" {params.species_params}
+        FREQ_TAG="$FREQ_TAG" perl -pi -e 's#^(/Constant/amberprob\s+)\S+#$1.$ENV{{FREQ_TAG}}#e' {params.species_params}
+        FREQ_TAA="$FREQ_TAA" perl -pi -e 's#^(/Constant/ochreprob\s+)\S+#$1.$ENV{{FREQ_TAA}}#e' {params.species_params}
+        FREQ_TGA="$FREQ_TGA" perl -pi -e 's#^(/Constant/opalprob\s+)\S+#$1.$ENV{{FREQ_TGA}}#e' {params.species_params}
 
         # Set translation_table in AUGUSTUS parameters (needed for non-standard genetic codes).
         # create_new_species already sets it before the first etraining run;
         # this repeats it for species created before that rule set it.
         if [ "{params.translation_table}" != "1" ]; then
             if grep -q "^translation_table" {params.species_params}; then
-                sed -i "s#^translation_table\s\+\S\+#translation_table {params.translation_table}#" {params.species_params}
+                perl -pi -e 's/^translation_table\s+\S+/translation_table {params.translation_table}/' {params.species_params}
             else
                 echo "translation_table {params.translation_table}" >> {params.species_params}
             fi

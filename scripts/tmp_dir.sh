@@ -83,8 +83,9 @@ need_gb() {
     local factor=$1 bytes=0 f s
     shift
     for f in "$@"; do
-        s=$(stat -L -c %s "$f" 2>/dev/null || echo 0)
-        bytes=$((bytes + s))
+        s=$(stat -L -c %s "$f" 2>/dev/null || stat -L -f %z "$f" 2>/dev/null || wc -c < "$f" 2>/dev/null || echo 0)
+        s=${s// /}
+        bytes=$((bytes + ${s:-0}))
     done
     echo $(( (bytes * factor + 1073741823) / 1073741824 + 5 ))
 }

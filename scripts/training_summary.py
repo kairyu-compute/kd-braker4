@@ -100,7 +100,7 @@ def main():
 
         This is more robust than counting 'gene' feature lines because
         training.gtf files from GeneMark-ETP don't always include 'gene'
-        features — they only have CDS/exon/intron lines with gene_id
+        features - they only have CDS/exon/intron lines with gene_id
         attributes.
         """
         if not os.path.exists(gtf_path):

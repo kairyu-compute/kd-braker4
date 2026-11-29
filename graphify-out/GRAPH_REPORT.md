@@ -247,9 +247,9 @@
   test_scenarios_local/scenario_08_ep_redmask/samples.csv → img/pipeline_overview.pdf
 
 ## Hyperedges (group relationships)
-- **BRAKER4 accuracy validation across modes and tools** — readme_braker4_pipeline, readme_accuracy_benchmark, accuracy_comparison_athalianan, both_agree_rescue_mechanism [INFERRED 0.80]
-- **Tiered scratch implementation for I/O-heavy rules** — scratch_plan_node_local_scratch, scratch_plan_tier1_rules, scratch_plan_tier2_rules, scratch_plan_space_feasibility [EXTRACTED 0.95]
-- **pyVARUS error handling chain: data, software, and pipeline levels** — varus_failure_coelastrella, varus_failure_taxonomic_mismatch, varus_failure_software_chain, varus_failure_suggested_fixes [EXTRACTED 0.90]
+- **BRAKER4 accuracy validation across modes and tools** - readme_braker4_pipeline, readme_accuracy_benchmark, accuracy_comparison_athalianan, both_agree_rescue_mechanism [INFERRED 0.80]
+- **Tiered scratch implementation for I/O-heavy rules** - scratch_plan_node_local_scratch, scratch_plan_tier1_rules, scratch_plan_tier2_rules, scratch_plan_space_feasibility [EXTRACTED 0.95]
+- **pyVARUS error handling chain: data, software, and pipeline levels** - varus_failure_coelastrella, varus_failure_taxonomic_mismatch, varus_failure_software_chain, varus_failure_suggested_fixes [EXTRACTED 0.90]
 
 ## Communities
 

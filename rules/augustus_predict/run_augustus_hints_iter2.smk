@@ -97,9 +97,9 @@ rule run_augustus_hints_iter2:
         cd -
 
         # Create sequence list
-        GENOME_SPLIT_ABS=$(readlink -f "$GENOME_SPLIT")
-        AUGUSTUS_TMP_ABS=$(readlink -f "$AUGUSTUS_TMP")
-        HINTS_ABS=$(readlink -f {input.hintsfile})
+        GENOME_SPLIT_ABS=$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$GENOME_SPLIT")
+        AUGUSTUS_TMP_ABS=$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$AUGUSTUS_TMP")
+        HINTS_ABS=$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' {input.hintsfile})
         EXTRINSIC_ABS="{params.extrinsic_cfg}"
 
         AUG_LST="$AUGUSTUS_TMP_ABS/aug_hints_iter2.lst"

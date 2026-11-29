@@ -211,7 +211,7 @@ def main():
         else:
             print("No summary.txt found in", args.scratch_dir)
 
-    # Note: scratch_dir is NOT deleted here — Snakemake's collect_results
+    # Note: scratch_dir is NOT deleted here - Snakemake's collect_results
     # rule handles cleanup. The summary.txt is needed as a rule output.
 
 if __name__ == "__main__":

@@ -2,7 +2,7 @@
 # Benchmark Scenario 13: ETP Mode (A. thaliana)
 # BRAKER Mode: ETP (genome + proteins + RNA-seq BAM)
 # Data: Full A. thaliana genome, OrthoDB proteins, VARUS RNA-seq BAM
-# Note: genome_masked is empty — RepeatMasker runs as part of the pipeline.
+# Note: genome_masked is empty - RepeatMasker runs as part of the pipeline.
 
 set -euo pipefail
 
@@ -15,7 +15,7 @@ echo "Benchmark Scenario 13: ETP Mode (A. thaliana)"
 echo "============================================"
 echo ""
 echo "Configuration:"
-echo "  - Genome: A. thaliana (~135 MB, unmasked — masking runs in-pipeline)"
+echo "  - Genome: A. thaliana (~135 MB, unmasked - masking runs in-pipeline)"
 echo "  - Proteins: test_data/Arabidopsis_thaliana/proteins.fa (OrthoDB embryophyta)"
 echo "  - RNA-Seq: VARUS BAM"
 echo "  - BRAKER Mode: ETP"

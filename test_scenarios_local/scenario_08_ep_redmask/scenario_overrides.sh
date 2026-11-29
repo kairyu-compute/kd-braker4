@@ -4,7 +4,7 @@
 # Use Red instead of RepeatModeler+RepeatMasker for repeat masking.
 export BRAKER4_MASKING_TOOL=red
 
-# Tiny test data — BUSCO is not informative; skip it for speed.
+# Tiny test data - BUSCO is not informative; skip it for speed.
 export BRAKER4_SKIP_BUSCO=1
 
 # Keep intermediate files for inspection.

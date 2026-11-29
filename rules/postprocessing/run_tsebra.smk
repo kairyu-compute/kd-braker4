@@ -4,8 +4,8 @@ Merge gene predictions using TSEBRA.
 The semantics of TSEBRA's two input flags are critical for parity with
 braker.pl:
 
-  --keep_gtf  Forced gene sets — every transcript survives unchanged.
-  --gtf       Candidate gene sets — TSEBRA filters each transcript
+  --keep_gtf  Forced gene sets - every transcript survives unchanged.
+  --gtf       Candidate gene sets - TSEBRA filters each transcript
               against the hints file using the cfg thresholds (e.g. the
               braker3.cfg requires intron_support=1.0).
 
@@ -39,7 +39,7 @@ def get_tsebra_inputs(wildcards):
     Snakemake's string-substitution pass scans EVERY {input.X} reference in
     the shell block at parse time, even ones inside case branches that will
     never execute for the current mode. So every input key referenced
-    anywhere in the shell must always exist in the dict — we alias unused
+    anywhere in the shell must always exist in the dict - we alias unused
     keys to augustus_gtf (which is always present and already a real input,
     so no extra dependency is added).
     """
@@ -69,7 +69,7 @@ def get_tsebra_inputs(wildcards):
             "hintsfile":    get_augustus_hintsfile(sample),
         })
     else:
-        # ES / EP / ET — single keep-everything invocation against the
+        # ES / EP / ET - single keep-everything invocation against the
         # already-filtered GeneMark good set.
         inputs.update({
             "keep_genes": f"output/{sample}/genemark/genemark.f.good.gtf",
@@ -148,14 +148,14 @@ rule run_tsebra:
                 ;;
 
             *)
-                # ES / EP / ET — keep-everything (matches braker.pl). For ES,
+                # ES / EP / ET - keep-everything (matches braker.pl). For ES,
                 # genemark.f.good.gtf is the unfiltered sorted set; for EP/ET
                 # it's the filterGenemark.pl-filtered "good" set.
                 AUG_GENES=$(awk '$3=="gene"{{n++}}END{{print n+0}}' {input.augustus_gtf})
                 KEEP_GENES=$(grep -oE 'gene_id "[^"]+"' {input.keep_genes} | sort -u | wc -l)
                 echo "[INFO] Inputs: AUGUSTUS=$AUG_GENES, GeneMark good=$KEEP_GENES (both forced)" | tee -a {output.tsebra_log}
 
-                # ES has no hints — only pass --hintfiles if non-empty.
+                # ES has no hints - only pass --hintfiles if non-empty.
                 HINTS_ARG=""
                 if [ -s {input.hintsfile} ]; then
                     HINTS_ARG="--hintfiles {input.hintsfile}"
@@ -185,7 +185,7 @@ rule run_tsebra:
         # Record software version (TSEBRA has no --version flag)
         VERSIONS_FILE=output/{wildcards.sample}/software_versions.tsv
         TSEBRA_COMMIT=$(grep 'refs/remotes/origin/main' /opt/TSEBRA/.git/packed-refs 2>/dev/null | awk '{{print substr($1,1,7)}}' || true)
-        ( flock 9; printf "TSEBRA\tcommit %s\n" "$TSEBRA_COMMIT" >> "$VERSIONS_FILE" ) 9>"$VERSIONS_FILE.lock"
+        ( if command -v flock >/dev/null 2>&1; then flock 9; fi; printf "TSEBRA\tcommit %s\n" "$TSEBRA_COMMIT" >> "$VERSIONS_FILE" ) 9>"$VERSIONS_FILE.lock"
 
         # Report
         REPORT_DIR=output/{wildcards.sample}

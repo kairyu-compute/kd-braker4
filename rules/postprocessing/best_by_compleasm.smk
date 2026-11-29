@@ -85,7 +85,7 @@ rule best_by_compleasm:
         echo "[INFO] mode: {params.mode}" >> {log}
 
         if [ "{params.run_bbc}" != "True" ]; then
-            # Disabled — pass through the raw TSEBRA output unchanged.
+            # Disabled - pass through the raw TSEBRA output unchanged.
             echo "[INFO] run_best_by_compleasm=0; copying braker.tsebra.raw.gtf -> braker.tsebra.gtf" >> {log}
             cp {input.braker_raw} {output.braker_merged_gtf}
             echo "skipped (run_best_by_compleasm=0)" > {output.bbc_log}
@@ -217,7 +217,7 @@ rule best_by_compleasm:
             grep -v '^STATUS: ' "$TMP/single/bbc.stdout" 2>/dev/null || true
         }} > {output.bbc_log}
 
-        # Final sanity check — ensure the output file exists
+        # Final sanity check - ensure the output file exists
         if [ ! -f {output.braker_merged_gtf} ]; then
             cp {input.braker_raw} {output.braker_merged_gtf}
         fi

@@ -438,7 +438,7 @@ def validate_samples():
             pd.notna(row.get("isoseq_fastq"))
         ])
         if not has_evidence:
-            print(f"  WARNING: {sample} has no evidence — will run in ES mode (ab initio only)")
+            print(f"  WARNING: {sample} has no evidence - will run in ES mode (ab initio only)")
 
         # Rule 3: IsoSeq requires proteins
         has_isoseq = pd.notna(row.get("isoseq_bam")) or pd.notna(row.get("isoseq_fastq"))
@@ -751,7 +751,7 @@ def get_all_rnaseq_ids(sample):
 
     Combines IDs from pre-existing BAM files, SRA downloads, FASTQ files,
     and VARUS. These IDs are used to expand bam2hints and join_hints rules.
-    IsoSeq is NOT included here — it goes through GeneMark-ETP, not bam2hints.
+    IsoSeq is NOT included here - it goes through GeneMark-ETP, not bam2hints.
     """
     return get_bam_ids(sample) + get_sra_ids(sample) + get_fastq_ids(sample) + get_varus_ids(sample)
 
@@ -817,7 +817,7 @@ def get_reference_gtf(sample):
     return row.get("reference_gtf") if pd.notna(row.get("reference_gtf")) else None
 
 def get_busco_lineage(sample):
-    """Get BUSCO lineage for a sample — must be set in samples.csv."""
+    """Get BUSCO lineage for a sample - must be set in samples.csv."""
     sample = sample.sample if hasattr(sample, 'sample') else sample
     row = samples_df[samples_df["sample_name"] == sample].iloc[0]
     lineage = row.get("busco_lineage")

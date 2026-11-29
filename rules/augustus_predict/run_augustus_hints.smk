@@ -127,10 +127,10 @@ rule run_augustus_hints:
         mkdir -p "$AUGUSTUS_TMP"
 
         # Convert relative paths to absolute
-        GENOME_SPLIT_ABS=$(readlink -f "$GENOME_SPLIT_TMP")
-        AUGUSTUS_TMP_ABS=$(readlink -f "$AUGUSTUS_TMP")
-        HINTS_ABS=$(readlink -f {input.hintsfile})
-        OUTPUT_DIR_ABS=$(readlink -f {params.output_dir})
+        GENOME_SPLIT_ABS=$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$GENOME_SPLIT_TMP")
+        AUGUSTUS_TMP_ABS=$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$AUGUSTUS_TMP")
+        HINTS_ABS=$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' {input.hintsfile})
+        OUTPUT_DIR_ABS=$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' {params.output_dir})
         # Use BRAKER's ETP extrinsic config from container
         EXTRINSIC_ABS="{params.extrinsic_cfg}"
 
@@ -166,7 +166,7 @@ rule run_augustus_hints:
 
         # Job list and scripts go to the temp location
         JOB_LST_TMP="$outDir/augustus_hints.job.lst"
-        JOB_LST_ABS=$(readlink -f "$JOB_LST_TMP" 2>/dev/null || realpath "$JOB_LST_TMP")
+        JOB_LST_ABS=$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$JOB_LST_TMP")
 
         # Change to temp directory to ensure job scripts are created there
         # createAugustusJoblist.pl writes scripts relative to current directory
@@ -306,9 +306,9 @@ rule run_augustus_hints:
 
         # Record software versions
         VERSIONS_FILE=output/{wildcards.sample}/software_versions.tsv
-        AUG_VER=$(augustus --version 2>&1 | head -1 | grep -oP '\([\d.]+\)' | tr -d '()' || true)
+        AUG_VER=$(augustus --version 2>&1 | head -1 | perl -ne 'if (/\(([\d.]+)\)/) {{ print qq($1\n); exit }}' || true)
         AUG_COMMIT=$(grep 'refs/remotes/origin/master' /opt/Augustus/.git/packed-refs 2>/dev/null | awk '{{print substr($1,1,7)}}' || true)
-        ( flock 9; printf "AUGUSTUS\t%s (commit %s)\n" "$AUG_VER" "$AUG_COMMIT" >> "$VERSIONS_FILE" ) 9>"$VERSIONS_FILE.lock"
+        ( if command -v flock >/dev/null 2>&1; then flock 9; fi; printf "AUGUSTUS\t%s (commit %s)\n" "$AUG_VER" "$AUG_COMMIT" >> "$VERSIONS_FILE" ) 9>"$VERSIONS_FILE.lock"
 
         # Remove the augustus_work dir (fallback). On scratch the EXIT trap
         # removes it.

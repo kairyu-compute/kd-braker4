@@ -35,7 +35,7 @@ rule copy_augustus_config:
 
         # Acquire exclusive lock (waits if another process has the lock)
         exec 200>"$LOCKFILE"
-        flock -x 200
+        if command -v flock >/dev/null 2>&1; then flock -x 200; fi
 
         echo "[INFO] Lock acquired for AUGUSTUS config copy"
 
@@ -66,7 +66,7 @@ rule copy_augustus_config:
             # If validation passed, skip copy
             if [ "$VALID" = true ]; then
                 echo "[INFO] Config directory validation passed. Skipping copy."
-                flock -u 200
+                if command -v flock >/dev/null 2>&1; then flock -u 200; fi
                 rm -f "$LOCKFILE"
                 exit 0
             else
@@ -75,7 +75,7 @@ rule copy_augustus_config:
             fi
         fi
 
-        echo "[INFO] Copying AUGUSTUS config from container to local directory"
+        echo "[INFO] Copying AUGUSTUS config to local directory"
 
         # Remove any incomplete previous attempts (check for actual content, not just existence)
         # Note: Snakemake creates empty directory before running shell, so we check for files
@@ -84,12 +84,25 @@ rule copy_augustus_config:
             rm -rf "{output.config_dir}"
         fi
 
-        # Copy the AUGUSTUS config directory from container
+        # Copy the AUGUSTUS config directory (supports native Kairyu/BriardGene and container paths)
         # If directory exists but is empty (created by Snakemake), remove and recreate
         if [ -d "{output.config_dir}" ]; then
             rmdir "{output.config_dir}"
         fi
-        cp -r /opt/Augustus/config "{output.config_dir}"
+        AUG_SRC=""
+        for cand in "${{KAIRYU_AUGUSTUS_CONFIG_SRC:-}}" "${{AUGUSTUS_CONFIG_PATH:-}}" /opt/Augustus/config; do
+            if [ -n "$cand" ] && [ -d "$cand/species" ]; then
+                AUG_SRC="$cand"
+                break
+            fi
+        done
+        if [ -z "$AUG_SRC" ]; then
+            echo "[ERROR] No AUGUSTUS config directory found (checked KAIRYU_AUGUSTUS_CONFIG_SRC, AUGUSTUS_CONFIG_PATH, /opt/Augustus/config)" >&2
+            if command -v flock >/dev/null 2>&1; then flock -u 200; fi
+            rm -f "$LOCKFILE"
+            exit 1
+        fi
+        cp -r "$AUG_SRC" "{output.config_dir}"
 
         # Make it writable so we can modify it later
         chmod -R u+w "{output.config_dir}"
@@ -134,12 +147,12 @@ rule copy_augustus_config:
         else
             echo "[ERROR] Config copy validation FAILED. Removing incomplete copy."
             rm -rf "{output.config_dir}"
-            flock -u 200
+            if command -v flock >/dev/null 2>&1; then flock -u 200; fi
             rm -f "$LOCKFILE"
             exit 1
         fi
 
         # Release lock and remove lockfile
-        flock -u 200
+        if command -v flock >/dev/null 2>&1; then flock -u 200; fi
         rm -f "$LOCKFILE"
         """

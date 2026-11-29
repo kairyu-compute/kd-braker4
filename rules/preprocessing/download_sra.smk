@@ -120,8 +120,8 @@ rule download_sra:
 
         # Record software versions
         VERSIONS_FILE=output/{wildcards.sample}/software_versions.tsv
-        SRATOOLKIT_VER=$(prefetch --version 2>&1 | grep -oP '[\d.]+' | head -1 || true)
-        ( flock 9; printf "SRA Toolkit\t%s\n" "$SRATOOLKIT_VER" >> "$VERSIONS_FILE" ) 9>"$VERSIONS_FILE.lock"
+        SRATOOLKIT_VER=$(prefetch --version 2>&1 | perl -ne 'if (/([\d.]+)/) {{ print qq($1\n); exit }}' || true)
+        ( if command -v flock >/dev/null 2>&1; then flock 9; fi; printf "SRA Toolkit\t%s\n" "$SRATOOLKIT_VER" >> "$VERSIONS_FILE" ) 9>"$VERSIONS_FILE.lock"
 
         # Report
         REPORT_DIR=output/{wildcards.sample}

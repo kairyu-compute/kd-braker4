@@ -142,7 +142,7 @@ rule run_genemark_etp:
     shell:
         r"""
         # Disable strict mode: gmetp.pl, get_etp_hints.py, and join_mult_hints.pl
-        # may return non-zero on success. Same issue as ProtHint — see README.md.
+        # may return non-zero on success. Same issue as ProtHint - see README.md.
         # Must disable both -e and pipefail; Snakemake 8 SLURM executor re-enables them.
         set +e
         set +o pipefail
@@ -150,13 +150,13 @@ rule run_genemark_etp:
         source {script_dir}/tmp_dir.sh
         mkdir -p {params.outdir}
 
-        finalDir=$(readlink -f {params.outdir})
+        finalDir=$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' {params.outdir})
         rm -rf "$finalDir/failed_run_debug"
         mkdir -p "$(dirname {params.thin_marker})"
         THIN_MARKER=$WORKDIR/{params.thin_marker}
         rm -f "$THIN_MARKER"
-        GENOME_ABS=$(readlink -f {input.genome})
-        PROTEINS_ABS=$(readlink -f {input.proteins})
+        GENOME_ABS=$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' {input.genome})
+        PROTEINS_ABS=$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' {input.proteins})
         LOG_ABS=$WORKDIR/{log}
         TRAINING_ABS=$WORKDIR/{output.training}
         HC_GFF_ABS=$WORKDIR/{output.hc_gff}
@@ -188,7 +188,7 @@ rule run_genemark_etp:
 
         BAM_IDS=""
         for bam in {input.bams}; do
-            BAM_ABS=$(readlink -f $bam)
+            BAM_ABS=$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' $bam)
             LIB=$(basename $bam .sorted.bam)
             cp $BAM_ABS $outDir/etp_data/${{LIB}}.bam
             if [ -z "$BAM_IDS" ]; then
@@ -223,7 +223,7 @@ rule run_genemark_etp:
 RepeatMasker_path: ''
 annot_path: ''
 genome_path: $GENOME_ABS
-protdb_path: $(readlink -f $PROT_FILE)
+protdb_path: $(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' $PROT_FILE)
 rnaseq_sets: [$BAM_IDS]
 species: {params.species_name}
 translation_table: {params.translation_table}
@@ -478,18 +478,18 @@ YAMLEOF
         # uses to score whole-gene hint coverage and silently costs ~3
         # percentage points of locus-level sensitivity in ETP mode. The
         # downstream merge_hints rule does the join correctly with the
-        # src=C grp= split — leave the file uncollapsed here.
+        # src=C grp= split - leave the file uncollapsed here.
         n_hints=$(wc -l < {output.etp_hints})
         echo "Extracted $n_hints hints for AUGUSTUS" >> {log}
         echo "GeneMark-ETP completed successfully" >> {log}
 
         # Record software versions
         VERSIONS_FILE=output/{wildcards.sample}/software_versions.tsv
-        GMETP_VER=$(grep -oP 'my \$version = "\K[^"]+' $(which gmetp.pl) 2>/dev/null || true)
+        GMETP_VER=$(perl -ne 'if (/my \$version = "([^"]+)"/) {{ print qq($1\n); exit }}' $(which gmetp.pl) 2>/dev/null || true)
         GM_COMMIT=$(grep 'refs/remotes/origin/main' /opt/ETP/.git/packed-refs 2>/dev/null | awk '{{print substr($1,1,7)}}' || true)
         ST_VER=$(stringtie --version 2>&1 || true)
         DM_VER=$(diamond version 2>&1 | awk '{{print $NF}}' || true)
-        ( flock 9
+        ( if command -v flock >/dev/null 2>&1; then flock 9; fi
           printf "GeneMark-ETP\t%s (commit %s)\n" "$GMETP_VER" "$GM_COMMIT" >> "$VERSIONS_FILE"
           printf "StringTie\t%s\n" "$ST_VER" >> "$VERSIONS_FILE"
           printf "DIAMOND\t%s\n" "$DM_VER" >> "$VERSIONS_FILE"

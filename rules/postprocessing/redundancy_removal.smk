@@ -41,7 +41,7 @@ rule redundancy_removal:
     """
     input:
         # Consume the etraining-cleaned + 8000-capped set so DIAMOND only sees
-        # structurally valid genes — matches braker.pl's order (etraining → cap
+        # structurally valid genes - matches braker.pl's order (etraining → cap
         # → DIAMOND). The previous order (DIAMOND → etraining) caused DIAMOND
         # to keep representative genes that subsequently failed etraining,
         # introducing non-determinism in which loci survived.
@@ -158,7 +158,7 @@ rule redundancy_removal:
         if [ -z "$DIAMOND_VER" ]; then
             DIAMOND_VER=$(/opt/ETP/tools/diamond version 2>&1 | awk '{{print $NF}}' || true)
         fi
-        ( flock 9; printf "DIAMOND\t%s\n" "$DIAMOND_VER" >> "$VERSIONS_FILE" ) 9>"$VERSIONS_FILE.lock"
+        ( if command -v flock >/dev/null 2>&1; then flock 9; fi; printf "DIAMOND\t%s\n" "$DIAMOND_VER" >> "$VERSIONS_FILE" ) 9>"$VERSIONS_FILE.lock"
 
         # Report
         REPORT_DIR=output/{wildcards.sample}

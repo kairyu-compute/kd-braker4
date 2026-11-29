@@ -49,7 +49,7 @@ rule hisat2_index:
             {params.prefix} \
             > {log} 2>&1
 
-        # Large genomes (>4 GB) produce .ht2l instead of .ht2 — accept either
+        # Large genomes (>4 GB) produce .ht2l instead of .ht2 - accept either
         if [ ! -f {params.prefix}.1.ht2 ] && [ ! -f {params.prefix}.1.ht2l ]; then
             echo "ERROR: hisat2-build failed to create index" >> {log}
             exit 1
@@ -183,9 +183,9 @@ rule hisat2_align:
 
         # Record software versions
         VERSIONS_FILE=output/{wildcards.sample}/software_versions.tsv
-        HISAT2_VER=$(hisat2 --version 2>&1 | head -1 | grep -oP 'version \K\S+' || echo "unknown")
+        HISAT2_VER=$(hisat2 --version 2>&1 | head -1 | perl -ne 'if (/version\s+(\S+)/) {{ print qq($1\n); exit }}' || echo "unknown")
         SAM_VER=$(samtools --version 2>&1 | head -1 | awk '{{print $2}}' || echo "unknown")
-        ( flock 9
+        ( if command -v flock >/dev/null 2>&1; then flock 9; fi
           printf "HISAT2\t%s\n" "$HISAT2_VER" >> "$VERSIONS_FILE"
           printf "SAMtools\t%s\n" "$SAM_VER" >> "$VERSIONS_FILE"
         ) 9>"$VERSIONS_FILE.lock"

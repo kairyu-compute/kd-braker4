@@ -54,7 +54,7 @@ rule check_isoseq_bam:
         mkdir -p $(dirname {output.bam})
         mkdir -p $(dirname {log})
 
-        BAM_ABS=$(readlink -f {input.bam})
+        BAM_ABS=$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' {input.bam})
 
         # Reference names must match the genome (BRAKER#877)
         bash {script_dir}/check_bam_refs.sh "$BAM_ABS" {input.genome_fai} 2> {log} || {{ cat {log} >&2; exit 1; }}

@@ -41,9 +41,9 @@ rule run_masking:
 
         # Resolve all paths to absolute before cd-ing into workdir
         mkdir -p $(dirname {log})
-        LOG_ABS=$(readlink -f {log})
-        GENOME_ABS=$(readlink -f {input.genome})
-        OUTDIR_ABS=$(readlink -f $(dirname {output.masked_genome}))
+        LOG_ABS=$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' {log})
+        GENOME_ABS=$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' {input.genome})
+        OUTDIR_ABS=$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' $(dirname {output.masked_genome}))
         mkdir -p "$OUTDIR_ABS"
 
         # Clean up stale masking workdirs from killed jobs (older than 3 days)
@@ -103,7 +103,7 @@ rule run_masking:
             cp genome.fa.masked genome.split.0.fa
         fi
 
-        # Run TRF on each chunk (sequential — trf is single-threaded per file)
+        # Run TRF on each chunk (sequential - trf is single-threaded per file)
         for chunk in genome.split.*.fa; do
             if [ -f "$chunk" ]; then
                 echo "[INFO] TRF: $chunk" >> "$LOG_ABS"
@@ -216,8 +216,8 @@ rule run_masking:
         VERSIONS_FILE="$(dirname "$OUTDIR_ABS")/software_versions.tsv"
         RM_VER=$(RepeatMasker -v 2>&1 | head -1 || true)
         RMOD_VER=$(RepeatModeler --version 2>&1 | head -1 || true)
-        TRF_VER=$(trf 2>&1 | grep -oP 'Version \K\S+' || echo "4.09.1")
-        ( flock 9
+        TRF_VER=$(trf 2>&1 | perl -ne 'if (/Version\s+(\S+)/) {{ print qq($1\n); exit }}' || echo "4.09.1")
+        ( if command -v flock >/dev/null 2>&1; then flock 9; fi
           printf "RepeatMasker\t%s\n" "$RM_VER" >> "$VERSIONS_FILE"
           printf "RepeatModeler\t%s\n" "$RMOD_VER" >> "$VERSIONS_FILE"
           printf "TRF\t%s\n" "$TRF_VER" >> "$VERSIONS_FILE"

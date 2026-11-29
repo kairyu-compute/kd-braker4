@@ -2,7 +2,7 @@
 
 This is a step-by-step guide for users who already know how to run the original BRAKER3 Perl pipeline (`braker.pl`) and want to switch to BRAKER4 (the Snakemake rewrite). It assumes you can already run a successful `braker.pl` annotation and that you have a working Singularity (or Apptainer) installation.
 
-If you have never used BRAKER before, read the main [README.md](README.md) first — this guide will not re-explain ET / EP / ETP modes or what BRAKER does conceptually.
+If you have never used BRAKER before, read the main [README.md](README.md) first - this guide will not re-explain ET / EP / ETP modes or what BRAKER does conceptually.
 
 ## What changes (and what does not)
 
@@ -13,7 +13,7 @@ If you have never used BRAKER before, read the main [README.md](README.md) first
 | Mode selection | Implicit from flags (or `--esmode`) | Implicit from which `samples.csv` columns you fill in |
 | Multiple genomes | One run per genome | Many genomes in one `samples.csv`, all run from one `snakemake` invocation |
 | Output location | `--workingdir` | `output/{sample_name}/results/` |
-| Resume after failure | (very buggy) | Re-run the same `snakemake` command — picks up where it left off |
+| Resume after failure | (very buggy) | Re-run the same `snakemake` command - picks up where it left off |
 | Repeat masking | You provide a masked genome | Optional: leave the `genome_masked` column empty and BRAKER4 runs RepeatModeler2 + RepeatMasker for you |
 | HPC submission | You wrap `braker.pl` in your own SLURM script | `snakemake --executor slurm` submits each rule as a separate cluster job |
 | Container | One container, you call it manually | All containers managed by Snakemake's `--use-singularity` |
@@ -23,29 +23,29 @@ What does **not** change:
 
 - The workflow. GeneMark trains on extrinsic evidence, AUGUSTUS trains on the GeneMark output, TSEBRA merges the two. The same algorithms with the same parameters as BRAKER3.
 - Container image. The default `[containers] braker3_image` is `docker://teambraker/braker3:v3.1.3`, an updated version of the original BRAKER3 container. braker.pl runs in it as well.
-- Output formats. The final files are still `braker.gtf`, `braker.gff3`, `braker.aa`, `braker.codingseq`, `hintsfile.gff` — just collected into the `results/` subdirectory.
+- Output formats. The final files are still `braker.gtf`, `braker.gff3`, `braker.aa`, `braker.codingseq`, `hintsfile.gff` - just collected into the `results/` subdirectory.
 
-## Step 0 — prerequisites
+## Step 0 - prerequisites
 
 Make sure you have:
 
-- **Snakemake 8.x** (`snakemake --version` should report ≥ 8). Do not use Snakemake 7 — the SLURM executor architecture changed in 8 and BRAKER4 only tests against 8.
+- **Snakemake 8.x** (`snakemake --version` should report ≥ 8). Do not use Snakemake 7 - the SLURM executor architecture changed in 8 and BRAKER4 only tests against 8.
 - **Singularity (or Apptainer) 3.x**. The Snakemake `--use-singularity` flag will pull the BRAKER3 container and several auxiliary containers (minimap2, gffcompare, AGAT, BUSCO, OMArk, barrnap, dfam/tetools, …) automatically on first run.
 - **`snakemake-executor-plugin-slurm`** if you want to run on a SLURM cluster.
-- **About 13 GB of disk for the Singularity image cache.** The BRAKER3 image alone is ~3 GB, the dfam/tetools repeat-masking image is ~2.5 GB, BUSCO is ~2.5 GB, AGAT is ~1 GB, plus several smaller helpers. Plus enough disk for your genome FASTAs, intermediates, and outputs (`output/` can grow to 10–50 GB per genome on real data — set `no_cleanup = 0` in `config.ini` to have it pruned to a few hundred MB after each run).
+- **About 13 GB of disk for the Singularity image cache.** The BRAKER3 image alone is ~3 GB, the dfam/tetools repeat-masking image is ~2.5 GB, BUSCO is ~2.5 GB, AGAT is ~1 GB, plus several smaller helpers. Plus enough disk for your genome FASTAs, intermediates, and outputs (`output/` can grow to 10–50 GB per genome on real data - set `no_cleanup = 0` in `config.ini` to have it pruned to a few hundred MB after each run).
 
 If you currently run `braker.pl` directly inside a Singularity shell, you already have steps 1 and 2 covered.
 
-## Step 1 — clone the repository
+## Step 1 - clone the repository
 
 ```bash
 git clone https://github.com/Gaius-Augustus/BRAKER4.git
 cd BRAKER4
 ```
 
-You will run snakemake from a working directory of your choice and point it at the `Snakefile` here. You do not need to install BRAKER4 — there is nothing to install. The Snakefile is the entry point.
+You will run snakemake from a working directory of your choice and point it at the `Snakefile` here. You do not need to install BRAKER4 - there is nothing to install. The Snakefile is the entry point.
 
-## Step 2 — translate your `braker.pl` command
+## Step 2 - translate your `braker.pl` command
 
 Take the command you currently use, and write down each flag. Then map each flag to either a `samples.csv` column or a `config.ini` parameter using the table below.
 
@@ -77,7 +77,7 @@ Take the command you currently use, and write down each flag. Then map each flag
 
 Both require `protein_fasta` to also be set (this is enforced).
 
-## Step 3 — create your `samples.csv`
+## Step 3 - create your `samples.csv`
 
 Pick a working directory (it does not have to be inside the cloned repo):
 
@@ -114,9 +114,9 @@ Notes:
 
 - **`busco_lineage` is required.** Pick a clade-specific lineage like `arthropoda_odb12`, `viridiplantae_odb12`, `fungi_odb12`, etc. The pipeline uses it for compleasm and BUSCO QC. If you want the most generic option, use `eukaryota_odb12`.
 - **Paths can be absolute** (recommended) **or relative** to the working directory you run `snakemake` from.
-- The `sample_name` becomes the AUGUSTUS species name and the output directory name. Pick something stable — re-running with the same name resumes; changing it forces a fresh run.
+- The `sample_name` becomes the AUGUSTUS species name and the output directory name. Pick something stable - re-running with the same name resumes; changing it forces a fresh run.
 
-### ET example (RNA-Seq only — BRAKER1)
+### ET example (RNA-Seq only - BRAKER1)
 
 ```bash
 braker.pl --genome=genome.fa --bam=rnaseq.bam --species=my_species --threads=48
@@ -131,7 +131,7 @@ my_species,/path/to/genome.fa,,,/path/to/rnaseq.bam,,,,,,,,eukaryota_odb12,
 
 (Note: `protein_fasta` is empty, that is what triggers ET mode.)
 
-### EP example (proteins only — BRAKER2)
+### EP example (proteins only - BRAKER2)
 
 ```bash
 braker.pl --genome=genome.fa --prot_seq=proteins.fa --species=my_species --threads=48
@@ -144,7 +144,7 @@ sample_name,genome,genome_masked,protein_fasta,bam_files,fastq_r1,fastq_r2,sra_i
 my_species,/path/to/genome.fa,,/path/to/proteins.fa,,,,,,,,,eukaryota_odb12,
 ```
 
-### ES example (genome only — ab initio)
+### ES example (genome only - ab initio)
 
 ```bash
 braker.pl --esmode --genome=genome.fa --species=my_species --threads=48
@@ -172,7 +172,7 @@ plant,/data/plant.fa,,/data/orthodb_viridiplantae.fa,,,,SRR123456:SRR789012,,,,,
 
 This single `samples.csv` annotates three different organisms in three different ways in one Snakemake invocation. You cannot do that with `braker.pl`.
 
-## Step 4 — create your `config.ini`
+## Step 4 - create your `config.ini`
 
 In the same working directory, create `config.ini`:
 
@@ -213,9 +213,9 @@ A few flags you might want to flip:
 
 For the full list see the README's [Description of selected configuration options](README.md#description-of-selected-configuration-options).
 
-## Step 5 — run BRAKER4
+## Step 5 - run BRAKER4
 
-Two cases — local workstation or HPC cluster.
+Two cases - local workstation or HPC cluster.
 
 ### Local (workstation, no SLURM)
 
@@ -262,13 +262,13 @@ snakemake \
 - `--jobs 48` → maximum number of SLURM jobs in flight at once.
 - `mem_mb=120000` → memory per SLURM job (MB). Match `mem_of_node` in `config.ini`. Most single-threaded rules request `mem_of_node` divided by `cpus_per_task`, but at least 8000 MB.
 
-**Run snakemake itself in `screen` or `tmux`**, or submit it as a long-running SLURM job. The Snakemake driver process must stay alive for the entire pipeline duration — it submits the children, monitors them, and assembles the DAG. If you log out of the head node and the driver dies, the SLURM children keep going but no new jobs get submitted.
+**Run snakemake itself in `screen` or `tmux`**, or submit it as a long-running SLURM job. The Snakemake driver process must stay alive for the entire pipeline duration - it submits the children, monitors them, and assembles the DAG. If you log out of the head node and the driver dies, the SLURM children keep going but no new jobs get submitted.
 
 ### Resume after a failure
 
-If anything fails (out of memory, time limit, network glitch), just **re-run the same command**. Snakemake reads the existing partial outputs, figures out what is missing, and only re-runs what is needed. There is no `--continue` or `--useexisting` flag — resume is the default behavior.
+If anything fails (out of memory, time limit, network glitch), just **re-run the same command**. Snakemake reads the existing partial outputs, figures out what is missing, and only re-runs what is needed. There is no `--continue` or `--useexisting` flag - resume is the default behavior.
 
-## Step 6 — find your outputs
+## Step 6 - find your outputs
 
 Your final files are in:
 
@@ -292,14 +292,14 @@ output/{sample_name}/results/
     └── (more plots and tables)
 ```
 
-The mapping from BRAKER3 output to BRAKER4 output is one-to-one — `braker.gtf` is still `braker.gtf`. The main differences are:
+The mapping from BRAKER3 output to BRAKER4 output is one-to-one - `braker.gtf` is still `braker.gtf`. The main differences are:
 
 1. **Outputs are gzipped** by default in `results/`. The `collect_results` rule gzips them on the way out. The unzipped versions also exist in `output/{sample_name}/` itself before cleanup.
 2. **Outputs are in a `results/` subdirectory.** Everything else in `output/{sample_name}/` is intermediate state.
-3. **The HTML report is new.** Open `braker_report.html` in a browser — it embeds all QC plots, gene-set statistics, software versions, and citations into a single self-contained file you can email to a collaborator.
+3. **The HTML report is new.** Open `braker_report.html` in a browser - it embeds all QC plots, gene-set statistics, software versions, and citations into a single self-contained file you can email to a collaborator.
 4. **The BibTeX file is new.** All software cited in your run, ready to drop into a bibliography manager.
 
-## Step 7 — sanity-check the run
+## Step 7 - sanity-check the run
 
 Open `braker_report.html` in a browser. It will tell you:
 
@@ -325,11 +325,11 @@ This is the most common first-run failure for users coming from BRAKER3.
 
 ### "I don't have a `busco_lineage` for my organism"
 
-Use the most specific BUSCO odb12 lineage that contains your organism. If you really do not know which to pick, `eukaryota_odb12` works for any eukaryote (it is just less informative for QC than a clade-specific one). **You cannot leave the column empty** — the pipeline requires it for compleasm and best_by_compleasm. If you really do not want any BUSCO at all, you can set both `skip_busco = 1` and `use_compleasm_hints = 0` in `config.ini`, but compleasm itself still runs in protein mode for the `best_by_compleasm` rescue step (it is part of the gene-set merging logic, not optional QC).
+Use the most specific BUSCO odb12 lineage that contains your organism. If you really do not know which to pick, `eukaryota_odb12` works for any eukaryote (it is just less informative for QC than a clade-specific one). **You cannot leave the column empty** - the pipeline requires it for compleasm and best_by_compleasm. If you really do not want any BUSCO at all, you can set both `skip_busco = 1` and `use_compleasm_hints = 0` in `config.ini`, but compleasm itself still runs in protein mode for the `best_by_compleasm` rescue step (it is part of the gene-set merging logic, not optional QC).
 
 ### "I don't want my genome masked by RepeatModeler"
 
-Provide your already-masked genome in the `genome_masked` column. The `genome` column should still point at the unmasked version — both are used at different stages. If `genome_masked` is filled, the RepeatModeler/RepeatMasker rules are skipped.
+Provide your already-masked genome in the `genome_masked` column. The `genome` column should still point at the unmasked version - both are used at different stages. If `genome_masked` is filled, the RepeatModeler/RepeatMasker rules are skipped.
 
 ### "I want to override one config value without editing config.ini"
 
@@ -353,13 +353,13 @@ Add `mem_mb=...` to `--default-resources`:
 
 ### "I want to keep all intermediate files for debugging"
 
-Set `no_cleanup = 1` in `[PARAMS]`. By default the `collect_results` rule moves the important outputs into `results/` and deletes the intermediate state. With `no_cleanup = 1`, everything in `output/{sample_name}/` is preserved. Disk-hungry — only enable for debugging.
+Set `no_cleanup = 1` in `[PARAMS]`. By default the `collect_results` rule moves the important outputs into `results/` and deletes the intermediate state. With `no_cleanup = 1`, everything in `output/{sample_name}/` is preserved. Disk-hungry - only enable for debugging.
 
 The minimap2 alignment of IsoSeq FASTQ reads is kept as gzip-compressed SAM (`output/{sample_name}/minimap2_aligned/<id>.sam.gz`, a temporary file) instead of plain SAM; samtools reads it directly.
 
 ### "I had a `--workingdir` separate from my source code"
 
-In BRAKER4, your "working directory" is whatever directory you `cd` into before running snakemake. It contains `samples.csv` and `config.ini`, and Snakemake creates `output/`, `logs/`, `benchmarks/`, `.snakemake/` underneath it. Pick any directory you like — it does not have to be inside the cloned BRAKER4 repository. Reference the Snakefile via its absolute path (`--snakefile /path/to/BRAKER4/Snakefile`).
+In BRAKER4, your "working directory" is whatever directory you `cd` into before running snakemake. It contains `samples.csv` and `config.ini`, and Snakemake creates `output/`, `logs/`, `benchmarks/`, `.snakemake/` underneath it. Pick any directory you like - it does not have to be inside the cloned BRAKER4 repository. Reference the Snakefile via its absolute path (`--snakefile /path/to/BRAKER4/Snakefile`).
 
 ### "My runs hung / SLURM showed COMPLETING jobs forever"
 
@@ -376,10 +376,10 @@ snakemake --latency-wait 120 --restart-times 3 ...
 
 ## Where to read more
 
-- [README.md](README.md) — full reference: every config option, every mode, every output file.
-- [test_scenarios/](test_scenarios/) — runnable HPC test scenarios for ET, EP, ETP, IsoSeq, dual, ES, the `athaliana` benchmark.
-- [test_scenarios_local/](test_scenarios_local/) — same scenarios but for a local workstation (no SLURM).
-- [test_scenarios/README.md](test_scenarios/README.md) — how to run the test suite end-to-end.
-- The [multi-mode rulegraph](test_scenarios/scenario_12_multi_mode/rulegraph.png) — visualises the entire DAG including all 6 modes (ES, ET, EP, ETP, IsoSeq, dual) plus repeat masking and QC.
+- [README.md](README.md) - full reference: every config option, every mode, every output file.
+- [test_scenarios/](test_scenarios/) - runnable HPC test scenarios for ET, EP, ETP, IsoSeq, dual, ES, the `athaliana` benchmark.
+- [test_scenarios_local/](test_scenarios_local/) - same scenarios but for a local workstation (no SLURM).
+- [test_scenarios/README.md](test_scenarios/README.md) - how to run the test suite end-to-end.
+- The [multi-mode rulegraph](test_scenarios/scenario_12_multi_mode/rulegraph.png) - visualises the entire DAG including all 6 modes (ES, ET, EP, ETP, IsoSeq, dual) plus repeat masking and QC.
 
 If you get stuck, the per-rule logs in `logs/{sample_name}/` and the SLURM job logs in `.snakemake/slurm_logs/` are usually enough to identify what went wrong. Open an issue at <https://github.com/Gaius-Augustus/BRAKER4/issues> if you cannot.

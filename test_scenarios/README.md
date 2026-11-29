@@ -5,7 +5,7 @@ Test scenarios covering all unique pipeline paths for the BRAKER4 Snakemake pipe
 **HPC scenarios** (`test_scenarios/`): `run_all_tests.sh` runs scenarios 08-12 (08-11 on the *O. tauri* genome, 12 on the *A. thaliana* test genome), on HPC with SLURM. The directory also holds scenarios 13, 16, 17-19 and 21, which are started by hand (see the table below).
 **Local scenarios** (`test_scenarios_local/`, 01-08): 8 scenarios on small *A. thaliana* fragment, run locally with 8 cores.
 
-Together they cover every input type, every BRAKER mode, and masking — without redundancy.
+Together they cover every input type, every BRAKER mode, and masking - without redundancy.
 
 ## Quick Start
 
@@ -230,11 +230,11 @@ gm_max_intergenic = 10000
 run_ncrna = 0
 ```
 
-Note that `[SLURM_ARGS]` is no longer in the shared config — those values are exported by `compute_profile.sh` as `BRAKER4_*` environment variables and the Snakefile picks them up automatically.
+Note that `[SLURM_ARGS]` is no longer in the shared config - those values are exported by `compute_profile.sh` as `BRAKER4_*` environment variables and the Snakefile picks them up automatically.
 
 ### Per-scenario overrides (scenario_overrides.sh)
 
-A handful of scenarios deviate from the shared defaults — for example, `scenario_08_es` is the OMArk and FANTASIA-Lite test and needs `run_omark=1` and `BRAKER4_RUN_FANTASIA=1`, while `scenario_21_etp_yeast_fungus` sets `fungus = 1` and its own cores, memory and runtime. Those deviations live in an optional `scenario_overrides.sh` file inside the scenario directory:
+A handful of scenarios deviate from the shared defaults - for example, `scenario_08_es` is the OMArk and FANTASIA-Lite test and needs `run_omark=1` and `BRAKER4_RUN_FANTASIA=1`, while `scenario_21_etp_yeast_fungus` sets `fungus = 1` and its own cores, memory and runtime. Those deviations live in an optional `scenario_overrides.sh` file inside the scenario directory:
 
 ```bash
 # scenario_08_es/scenario_overrides.sh

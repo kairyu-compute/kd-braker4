@@ -124,9 +124,9 @@ rule run_compleasm:
 
         # Record software versions
         VERSIONS_FILE=output/{wildcards.sample}/software_versions.tsv
-        COMPLEASM_VER=$(grep -oP '__version__ = "\K[^"]+' /opt/compleasm_kit/_version.py 2>/dev/null || true)
+        COMPLEASM_VER=$(perl -ne 'if (/__version__\s*=\s*"([^"]+)"/) {{ print qq($1\n); exit }}' /opt/compleasm_kit/_version.py 2>/dev/null || true)
         MINIPROT_VER=$(miniprot --version 2>&1 | head -1 || true)
-        ( flock 9
+        ( if command -v flock >/dev/null 2>&1; then flock 9; fi
           printf "compleasm\t%s\n" "$COMPLEASM_VER" >> "$VERSIONS_FILE"
           printf "miniprot\t%s\n" "$MINIPROT_VER" >> "$VERSIONS_FILE"
         ) 9>"$VERSIONS_FILE.lock"

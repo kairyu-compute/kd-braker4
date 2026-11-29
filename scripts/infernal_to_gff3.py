@@ -73,7 +73,7 @@ def parse_tblout(tblout_file):
     """Parse Infernal cmscan --fmt 2 tblout output.
 
     For cmscan, "target" is the Rfam CM model and "query" is the input
-    genome sequence — so the GFF3 seqid must come from the query name.
+    genome sequence - so the GFF3 seqid must come from the query name.
 
     Fields (fmt 2):
     0: idx, 1: target name (Rfam family), 2: accession (RFxxxxx),

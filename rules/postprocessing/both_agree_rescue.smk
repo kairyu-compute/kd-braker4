@@ -32,7 +32,7 @@ def _both_agree_hints_input(wildcards):
     sample = wildcards.sample
     mode = get_effective_mode(sample)
     if mode == 'es':
-        # ES has no hints — rule will find zero intron hints and rescue nothing.
+        # ES has no hints - rule will find zero intron hints and rescue nothing.
         # Return the GeneMark GTF as a dummy dep so the rule still runs.
         return f"output/{sample}/GeneMark-ES/genemark.gtf"
     return f"output/{sample}/hintsfile.gff"

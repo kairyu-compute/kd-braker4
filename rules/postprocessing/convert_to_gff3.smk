@@ -109,7 +109,7 @@ rule convert_gtf_to_gff3:
         # Record software version (LC_ALL=C avoids locale warnings in biocontainer)
         VERSIONS_FILE=output/{wildcards.sample}/software_versions.tsv
         AGAT_VER=$(LC_ALL=C agat --version 2>&1 | head -1 || true)
-        ( flock 9; printf "AGAT\t%s\n" "$AGAT_VER" >> "$VERSIONS_FILE" ) 9>"$VERSIONS_FILE.lock"
+        ( if command -v flock >/dev/null 2>&1; then flock 9; fi; printf "AGAT\t%s\n" "$AGAT_VER" >> "$VERSIONS_FILE" ) 9>"$VERSIONS_FILE.lock"
 
         # Report
         REPORT_DIR=output/{wildcards.sample}

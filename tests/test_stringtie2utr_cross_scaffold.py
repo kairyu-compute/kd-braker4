@@ -52,7 +52,7 @@ def test_cross_scaffold_mstrg_collision_multi_exon():
                   'transcript_id "g1545.t2"; gene_id "g1545";'),
     ]
 
-    # StringTie entry for MSTRG.1.1 — contains exons from two scaffolds because
+    # StringTie entry for MSTRG.1.1 - contains exons from two scaffolds because
     # per-scaffold StringTie runs produced colliding MSTRG.1.1 IDs.
     stringtie_features = [
         # correct scaffold_1 exons (match the BRAKER intron pattern)

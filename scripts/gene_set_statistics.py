@@ -283,7 +283,7 @@ def generate_plots(stats, outdir, support_data=None):
 
     # --- 5. Evidence support visualization ---
     if support_data:
-        # Parse support columns — look for intron/exon support counts
+        # Parse support columns - look for intron/exon support counts
         try:
             # Typical columns: transcript_id, n_introns, n_supported_introns, ...
             col_names = list(support_data[0].keys())

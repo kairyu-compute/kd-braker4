@@ -3,7 +3,7 @@
 # Sourced by run_test.sh after compute_profile.sh, so anything exported here
 # wins over the shared HPC defaults.
 
-# This is the optional-QC test scenario — the fastest HPC scenario (ES mode,
+# This is the optional-QC test scenario - the fastest HPC scenario (ES mode,
 # pre-masked O. tauri), used to exercise the optional protein-level annotation
 # steps that depend on the BRAKER protein output.
 

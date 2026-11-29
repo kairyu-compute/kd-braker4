@@ -66,10 +66,10 @@ rule run_prothint:
 
         WORKDIR=$(pwd)
         source {script_dir}/tmp_dir.sh
-        GENOME_ABS=$(readlink -f {input.genome})
-        PROTEINS_ABS=$(readlink -f {input.proteins})
-        GENEMARK_GTF_ABS=$(readlink -f {input.genemark_es})
-        finalDir=$(readlink -f {params.outdir})
+        GENOME_ABS=$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' {input.genome})
+        PROTEINS_ABS=$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' {input.proteins})
+        GENEMARK_GTF_ABS=$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' {input.genemark_es})
+        finalDir=$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' {params.outdir})
         LOG_ABS=$WORKDIR/{log}
         HINTS_ABS=$WORKDIR/{output.hints}
         EVIDENCE_ABS=$WORKDIR/{output.evidence}
@@ -151,8 +151,8 @@ rule run_prothint:
         VERSIONS_FILE=output/{wildcards.sample}/software_versions.tsv
         PH_VER=$(prothint.py --version 2>&1 | awk '{{print $NF}}' || true)
         DM_VER=$(diamond version 2>&1 | awk '{{print $NF}}' || true)
-        SPALN_VER=$(/opt/ETP/bin/gmes/ProtHint/dependencies/spaln 2>&1 | grep -oP 'version \K\S+' | head -1 || true)
-        ( flock 9
+        SPALN_VER=$(/opt/ETP/bin/gmes/ProtHint/dependencies/spaln 2>&1 | perl -ne 'if (/version\s+(\S+)/) {{ print qq($1\n); exit }}' | head -1 || true)
+        ( if command -v flock >/dev/null 2>&1; then flock 9; fi
           printf "ProtHint\t%s\n" "$PH_VER" >> "$VERSIONS_FILE"
           printf "DIAMOND\t%s\n" "$DM_VER" >> "$VERSIONS_FILE"
           printf "Spaln\t%s\n" "$SPALN_VER" >> "$VERSIONS_FILE"

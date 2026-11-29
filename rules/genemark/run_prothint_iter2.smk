@@ -77,10 +77,10 @@ rule run_prothint_iter2:
         finalDir=$WORKDIR/{params.outdir}
         HINTS_ABS=$WORKDIR/{output.hints}
 
-        GENOME_ABS=$(readlink -f {input.genome})
-        PROTEINS_ABS=$(readlink -f {input.proteins})
-        AUGUSTUS_GTF_ABS=$(readlink -f {input.augustus_gtf})
-        GENEMARK_ES_ABS=$(readlink -f {input.genemark_es})
+        GENOME_ABS=$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' {input.genome})
+        PROTEINS_ABS=$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' {input.proteins})
+        AUGUSTUS_GTF_ABS=$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' {input.augustus_gtf})
+        GENEMARK_ES_ABS=$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' {input.genemark_es})
 
         # Check for Spaln GFF from iteration 1. When present, passing it via
         # --prevSpalnGff lets ProtHint reuse iter1's Spaln alignments for seeds
@@ -99,7 +99,7 @@ rule run_prothint_iter2:
         # a loud warning so the user can investigate.
         mkdir -p $(dirname {log})
         SPALN_ARG=""
-        PROTHINT_DIR=$(dirname $(readlink -f {input.prothint_evidence}))
+        PROTHINT_DIR=$(dirname "$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' {input.prothint_evidence})")
         if [ -f "$PROTHINT_DIR/Spaln/spaln.gff" ]; then
             SPALN_ARG="--prevSpalnGff $PROTHINT_DIR/Spaln/spaln.gff"
             echo "[INFO] Using previous Spaln GFF from $PROTHINT_DIR/Spaln/spaln.gff" > $WORKDIR/{log}
@@ -187,7 +187,7 @@ rule run_prothint_iter2:
         rm -rf {params.outdir} $SHADOW_DIR 2>/dev/null || true
         # Remove the Spaln output that iter1 preserved for us; iter2 is done with it.
         # Leave prothint.gff (Snakemake output from iter1) in place.
-        PROTHINT1_DIR=$(dirname $(readlink -f {input.prothint_evidence}))
+        PROTHINT1_DIR=$(dirname "$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' {input.prothint_evidence})")
         find "$PROTHINT1_DIR" -mindepth 1 -type f ! -name 'prothint.gff' \
             -delete 2>/dev/null || true
         find "$PROTHINT1_DIR" -mindepth 1 -type d -empty -delete 2>/dev/null || true

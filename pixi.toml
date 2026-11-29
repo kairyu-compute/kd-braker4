@@ -15,7 +15,7 @@
 [workspace]
 name = "braker4"
 channels = ["conda-forge", "bioconda"]
-platforms = ["linux-64", "linux-aarch64"]
+platforms = ["linux-64", "linux-aarch64", "osx-arm64"]
 
 [dependencies]
 python = "3.11.*"

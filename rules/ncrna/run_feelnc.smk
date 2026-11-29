@@ -82,9 +82,9 @@ rule run_feelnc:
         CLASSIFIER_ABS=$WORKDIR/{output.classifier}
         LNCRNA_GTF_ABS=$WORKDIR/{output.lncrna_gtf}
 
-        GENOME_ABS=$(readlink -f {input.genome})
-        STRINGTIE_ABS=$(readlink -f {input.stringtie})
-        BRAKER_ABS=$(readlink -f {input.braker_gtf})
+        GENOME_ABS=$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' {input.genome})
+        STRINGTIE_ABS=$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' {input.stringtie})
+        BRAKER_ABS=$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' {input.braker_gtf})
 
         echo "[INFO] Running FEELnc lncRNA identification..." > {log}
         echo "[INFO] StringTie input: $STRINGTIE_ABS" >> {log}
@@ -107,7 +107,7 @@ rule run_feelnc:
             }}
             print
         }}' $BRAKER_ABS > braker_fixed.gtf
-        BRAKER_ABS=$(readlink -f braker_fixed.gtf)
+        BRAKER_ABS=$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' braker_fixed.gtf)
         echo "[INFO] Fixed braker.gtf attributes for FEELnc compatibility" >> "$LOG_ABS"
 
         # The BioContainers image sets no FEELNCPATH; FEELnc_codpot.pl dies
@@ -188,11 +188,11 @@ rule run_feelnc:
             rm -rf {params.workdir}
         fi
 
-        # Record software version (no flock — not available in FEELnc container)
+        # Record software version (no flock - not available in FEELnc container)
         VERSIONS_FILE=output/{wildcards.sample}/software_versions.tsv
         printf "FEELnc\t0.2\n" >> "$VERSIONS_FILE"
 
-        # Citations (no flock — not available in FEELnc container)
+        # Citations (no flock - not available in FEELnc container)
         REPORT_DIR=output/{wildcards.sample}
         source {script_dir}/report_citations.sh
         cite feelnc "$REPORT_DIR" || true

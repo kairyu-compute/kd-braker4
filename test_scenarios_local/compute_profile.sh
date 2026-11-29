@@ -3,7 +3,7 @@
 #
 # This file is the SINGLE SOURCE OF TRUTH for the cores/memory configuration
 # used by every scenario in test_scenarios_local/. Edit this file once to
-# scale the local tests up or down — there is no need to touch the individual
+# scale the local tests up or down - there is no need to touch the individual
 # scenario_*/run_test.sh files.
 #
 # Every variable below uses the ${VAR:-default} idiom so that an external
@@ -19,7 +19,7 @@
 # How many cores snakemake itself uses (snakemake --cores / --jobs).
 export CORES="${CORES:-8}"
 
-# SLURM partition list — only consulted if USE_SLURM=true.
+# SLURM partition list - only consulted if USE_SLURM=true.
 export PARTITION="${PARTITION:-batch}"
 
 # Local mode: do NOT submit jobs to SLURM. Set to "true" if you want to run

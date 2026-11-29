@@ -98,10 +98,10 @@ rule run_genemark_etp_isoseq:
         source {script_dir}/tmp_dir.sh
         mkdir -p {params.outdir}
 
-        finalDir=$(readlink -f {params.outdir})
+        finalDir=$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' {params.outdir})
         rm -rf "$finalDir/failed_run_debug"
-        GENOME_ABS=$(readlink -f {input.genome})
-        PROTEINS_ABS=$(readlink -f {input.proteins})
+        GENOME_ABS=$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' {input.genome})
+        PROTEINS_ABS=$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' {input.proteins})
         LOG_ABS=$WORKDIR/{log}
         TRAINING_ABS=$WORKDIR/{output.training}
         HC_GFF_ABS=$WORKDIR/{output.hc_gff}
@@ -134,7 +134,7 @@ rule run_genemark_etp_isoseq:
 
         BAM_IDS=""
         for bam in {input.bams}; do
-            BAM_ABS=$(readlink -f $bam)
+            BAM_ABS=$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' $bam)
             LR_LIB=$(basename $bam .sorted.bam)
             cp $BAM_ABS $outDir/etp_lr_data/${{LR_LIB}}.bam
             if [ -z "$BAM_IDS" ]; then
@@ -148,7 +148,7 @@ rule run_genemark_etp_isoseq:
         echo "Preparing SR BAM for GeneMark-ETP (isoseq)..." >> {log}
         BAM_IDS=""
         for bam in {input.sr_bams}; do
-            BAM_ABS=$(readlink -f $bam)
+            BAM_ABS=$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' $bam)
             LIB=$(basename $bam .sorted.bam)
             cp $BAM_ABS $outDir/etp_sr_data/${{LIB}}.bam
             if [ -z "$BAM_IDS" ]; then
@@ -179,7 +179,7 @@ rule run_genemark_etp_isoseq:
 RepeatMasker_path: ''
 annot_path: ''
 genome_path: $GENOME_ABS
-protdb_path: $(readlink -f $PROT_FILE)
+protdb_path: $(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' $PROT_FILE)
 rnaseq_sets: [$BAM_IDS]
 species: {params.species_name}_isoseq
 translation_table: {params.translation_table}
@@ -368,9 +368,9 @@ YAMLEOF
 
         # Record software version
         VERSIONS_FILE=output/{wildcards.sample}/software_versions.tsv
-        GMETP_VER=$(grep -oP 'my \$version = "\K[^"]+' $(which gmetp.pl) 2>/dev/null || true)
+        GMETP_VER=$(perl -ne 'if (/my \$version = "([^"]+)"/) {{ print qq($1\n); exit }}' $(which gmetp.pl) 2>/dev/null || true)
         GM_COMMIT=$(grep 'refs/remotes/origin/main' /opt/ETP/.git/packed-refs 2>/dev/null | awk '{{print substr($1,1,7)}}' || true)
-        ( flock 9; printf "GeneMark-ETP (IsoSeq)\t%s (commit %s)\n" "$GMETP_VER" "$GM_COMMIT" >> "$VERSIONS_FILE" ) 9>"$VERSIONS_FILE.lock"
+        ( if command -v flock >/dev/null 2>&1; then flock 9; fi; printf "GeneMark-ETP (IsoSeq)\t%s (commit %s)\n" "$GMETP_VER" "$GM_COMMIT" >> "$VERSIONS_FILE" ) 9>"$VERSIONS_FILE.lock"
 
         # Report
         REPORT_DIR=output/{wildcards.sample}

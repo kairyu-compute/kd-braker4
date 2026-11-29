@@ -120,7 +120,7 @@ rule run_trnascan:
         VERSIONS_FILE=output/{wildcards.sample}/software_versions.tsv
         # BusyBox grep in this container has no -P; use sed/awk for portable extraction
         TRNASCAN_VER=$(LC_ALL=C tRNAscan-SE --help 2>&1 | sed -n 's/.*tRNAscan-SE \([0-9.][0-9.]*\).*/\1/p' | head -1 || echo "unknown")
-        ( flock 9; printf "tRNAscan-SE\t%s\n" "$TRNASCAN_VER" >> "$VERSIONS_FILE" ) 9>"$VERSIONS_FILE.lock"
+        ( if command -v flock >/dev/null 2>&1; then flock 9; fi; printf "tRNAscan-SE\t%s\n" "$TRNASCAN_VER" >> "$VERSIONS_FILE" ) 9>"$VERSIONS_FILE.lock"
 
         # Report
         REPORT_DIR=output/{wildcards.sample}

@@ -118,14 +118,67 @@ def save_single_fasta(path, seq_id, seq):
         out.write(b">" + seq_id.encode() + b"\n" + seq + b"\n")
 
 
+def _parse_ps_cputime_centisecs(raw):
+    """Parse BSD/macOS ps TIME format ([DD-]HH:MM:SS or MM:SS.cc) into centiseconds."""
+    raw = raw.strip()
+    if not raw:
+        return 0
+    days = 0
+    if "-" in raw:
+        d_part, raw = raw.split("-", 1)
+        try:
+            days = int(d_part)
+        except ValueError:
+            return 0
+    parts = raw.split(":")
+    try:
+        if len(parts) == 3:
+            hours, mins, secs = int(parts[0]), int(parts[1]), float(parts[2])
+        elif len(parts) == 2:
+            hours, mins, secs = 0, int(parts[0]), float(parts[1])
+        else:
+            return 0
+    except ValueError:
+        return 0
+    total_secs = days * 86400 + hours * 3600 + mins * 60 + secs
+    return int(round(total_secs * 100))
+
+
+def _cpu_ticks_via_ps():
+    """Fallback per-process-group CPU accounting via POSIX/BSD ps when /proc is absent."""
+    try:
+        proc = subprocess.run(
+            ["ps", "-ax", "-o", "pgid=,time="],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+    except OSError:
+        return None
+    if proc.returncode != 0:
+        return None
+    ticks = {}
+    for line in proc.stdout.splitlines():
+        fields = line.split()
+        if len(fields) < 2:
+            continue
+        try:
+            pgid = int(fields[0])
+        except ValueError:
+            continue
+        used = _parse_ps_cputime_centisecs(fields[1])
+        ticks[pgid] = ticks.get(pgid, 0) + used
+    return ticks
+
+
 def cpu_ticks_by_group():
     """CPU ticks used per process group, including reaped children.
-    None if /proc cannot be read."""
+    Uses /proc on Linux and falls back to ps on macOS/BSD."""
     ticks = {}
     try:
         entries = os.listdir("/proc")
     except OSError:
-        return None
+        return _cpu_ticks_via_ps()
     for entry in entries:
         if not entry.isdigit():
             continue

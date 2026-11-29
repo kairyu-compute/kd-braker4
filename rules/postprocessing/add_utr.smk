@@ -105,7 +105,7 @@ rule run_stringtie:
         # Record software version
         VERSIONS_FILE=output/{wildcards.sample}/software_versions.tsv
         ST_VER=$(stringtie --version 2>&1 | head -1 || echo "unknown")
-        ( flock 9; printf "StringTie\t%s\n" "$ST_VER" >> "$VERSIONS_FILE" ) 9>"$VERSIONS_FILE.lock"
+        ( if command -v flock >/dev/null 2>&1; then flock 9; fi; printf "StringTie\t%s\n" "$ST_VER" >> "$VERSIONS_FILE" ) 9>"$VERSIONS_FILE.lock"
 
         # Fallback only; on scratch the EXIT trap removes the merged BAMs
         if [ -z "$SCRATCH" ]; then

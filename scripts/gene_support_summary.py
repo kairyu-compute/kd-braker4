@@ -42,7 +42,7 @@ def parse_hints(hints_file):
 
     rnaseq_sources = {'E', 'W', 'b2h'}
     protein_sources = {'P', 'PH'}
-    combined_sources = {'C'}  # ETP combined hints — count as both
+    combined_sources = {'C'}  # ETP combined hints - count as both
 
     with open(hints_file) as f:
         for line in f:

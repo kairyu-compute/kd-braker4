@@ -35,7 +35,7 @@ PIPELINE_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 # Compute defaults (cores, partitions, mem, runtime) live in compute_profile.sh
 # in this directory. Edit that file to change the cluster configuration.
 # You can still override the partition list ad-hoc by exporting PARTITION
-# (singular) — it propagates through compute_profile.sh into each scenario.
+# (singular) - it propagates through compute_profile.sh into each scenario.
 DRY_RUN=${DRY_RUN:-false}
 # Override the location of the per-scenario logs with RESULTS_DIR=/some/path.
 RESULTS_DIR="${RESULTS_DIR:-$SCRIPT_DIR/test_results_$(date +%Y%m%d_%H%M%S)}"
@@ -49,7 +49,7 @@ ALL_SCENARIOS=(
     scenario_12_multi_mode
 )
 
-# Default to launching all scenarios in parallel — no need to throttle since
+# Default to launching all scenarios in parallel - no need to throttle since
 # Snakemake itself manages SLURM job concurrency. Override with MAX_CONCURRENT env.
 MAX_CONCURRENT=${MAX_CONCURRENT:-${#ALL_SCENARIOS[@]}}
 
@@ -178,7 +178,7 @@ fi
 echo ""
 
 # Clean up orphaned snakemake processes + SLURM jobs from previous BRAKER test runs.
-# Only touches processes/jobs whose cwd/WorkDir is within our scenario dirs —
+# Only touches processes/jobs whose cwd/WorkDir is within our scenario dirs  - 
 # other pipelines (EukAssembly, etc.) are left alone.
 kill_snakemake_from_scenarios
 cancel_slurm_jobs_from_scenarios
@@ -210,7 +210,7 @@ launch_scenario() {
     # Clean stale state
     rm -rf "$scenario_dir/.snakemake/incomplete/" "$scenario_dir/.snakemake/locks/" 2>/dev/null || true
 
-    # Launch under nohup — survives shell/screen issues.
+    # Launch under nohup - survives shell/screen issues.
     # PARTITION / CORES / etc. come from compute_profile.sh, sourced inside
     # run_test.sh; DRY_RUN propagates from this runner's environment.
     cd "$scenario_dir"
@@ -262,7 +262,7 @@ while true; do
     if [ "$running" -eq 0 ]; then
         break
     fi
-    echo "  $(date +%H:%M:%S) — $running scenarios still running..."
+    echo "  $(date +%H:%M:%S) - $running scenarios still running..."
     sleep 60
 done
 echo "All scenarios complete."

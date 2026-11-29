@@ -11,7 +11,7 @@ rule convert_to_genbank:
       2. filterGenesIn_mRNAname.pl filters trainGb1 down to only those genes
          whose transcript_ids appear in the hint-supported subset
          (genemark.f.good.gtf in ET/EP/ES; training.gtf in ETP/IsoSeq/dual).
-         The result is braker.pl's "trainGb2" — what AUGUSTUS will be trained on.
+         The result is braker.pl's "trainGb2" - what AUGUSTUS will be trained on.
 
     The hint-based filter step was missing from earlier BRAKER4 versions, which
     silently trained AUGUSTUS on the full GeneMark output (including ab-initio
@@ -23,7 +23,7 @@ rule convert_to_genbank:
     Input:
         gtf: full GeneMark predictions (used to build the GenBank entries)
         filtered_gtf: hint-supported subset of GeneMark predictions (used to
-                      select which entries to keep — the trainGb2 step)
+                      select which entries to keep - the trainGb2 step)
         flanking_value: Flanking region size (in bp) from compute_flanking_region
         genome: Genome assembly FASTA file
 
@@ -57,13 +57,13 @@ rule convert_to_genbank:
         # Create output directory if it doesn't exist
         mkdir -p $(dirname {output.gb})
 
-        # Step 1 — gff2gbSmallDNA.pl on the FULL GeneMark output (trainGb1)
+        # Step 1 - gff2gbSmallDNA.pl on the FULL GeneMark output (trainGb1)
         TRAINGB1={output.gb}.full
         gff2gbSmallDNA.pl {input.gtf} {input.genome} $FLANKING $TRAINGB1
         N_GB1=$(grep -c '^LOCUS' $TRAINGB1 || echo 0)
         echo "[INFO] Step 1: gff2gbSmallDNA.pl produced $N_GB1 GenBank entries"
 
-        # Step 2 — filter to hint-supported transcripts (trainGb2)
+        # Step 2 - filter to hint-supported transcripts (trainGb2)
         # When the full and filtered GTFs are identical (ETP/IsoSeq/dual or ES),
         # this is a no-op in terms of selected genes.
         filterGenesIn_mRNAname.pl {input.filtered_gtf} $TRAINGB1 > {output.gb}

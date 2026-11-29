@@ -58,7 +58,7 @@ rule filter_genemark:
         SORTED_GTF="$GENEMARK_DIR/genemark.sorted.gtf"
         sortGeneMark.py {input.gtf} > "$SORTED_GTF" 2>> {log}
 
-        # In ES mode there is no evidence to filter by — use the sorted set
+        # In ES mode there is no evidence to filter by - use the sorted set
         # directly as the "good" output. (BRAKER4 does not currently apply the
         # CDS-length > 800 nt filter that braker.pl does in ES mode; see audit.)
         if [ "{params.mode}" = "es" ]; then

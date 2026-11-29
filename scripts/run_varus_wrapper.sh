@@ -43,9 +43,15 @@ if [ -z "$SPECIES_NAME" ] && [ "${#FASTQ_LIBS[@]}" -eq 0 ]; then
     exit 1
 fi
 
+# Portable absolute-path normalization that does NOT dereference symlinks
+# (replaces GNU `realpath -s`, which macOS BSD `realpath` rejects).
+abs_no_resolve() {
+    python3 -c 'import os, sys; print(os.path.abspath(sys.argv[1]))' "$1"
+}
+
 # Resolve all paths to absolute
 STARTDIR="$PWD"
-GENOME_ABS=$(readlink -f "$GENOME")
+GENOME_ABS=$(python3 -c 'import os, sys; print(os.path.realpath(sys.argv[1]))' "$GENOME")
 
 [[ "$VARUS_DIR"  != /* ]] && VARUS_DIR_ABS="$STARTDIR/$VARUS_DIR"   || VARUS_DIR_ABS="$VARUS_DIR"
 [[ "$OUTPUT_BAM" != /* ]] && OUTPUT_BAM_ABS="$STARTDIR/$OUTPUT_BAM" || OUTPUT_BAM_ABS="$OUTPUT_BAM"
@@ -70,7 +76,7 @@ LOGAN_ARGS=()
 # Local libraries: absolute paths without resolving symbolic links, because
 # pyVARUS takes the library name and the file type from the file name.
 FASTQ_ARGS=()
-for lib in "${FASTQ_LIBS[@]}"; do
+for lib in ${FASTQ_LIBS[@]+"${FASTQ_LIBS[@]}"}; do
     r1="${lib%%,*}"
     r2="${lib#*,}"
     for f in "$r1" "$r2"; do
@@ -79,7 +85,7 @@ for lib in "${FASTQ_LIBS[@]}"; do
             exit 1
         fi
     done
-    FASTQ_ARGS+=(--fastq "$(realpath -s "$r1"),$(realpath -s "$r2")")
+    FASTQ_ARGS+=(--fastq "$(abs_no_resolve "$r1"),$(abs_no_resolve "$r2")")
 done
 
 # Step 1: fetch SRA run list from NCBI (only with a species name).
@@ -94,7 +100,7 @@ if [ -n "$SPECIES_NAME" ]; then
     RUNLIST_RC=0
     varus runlist "$SPECIES_NAME" \
         --outdir "$VARUS_DIR_ABS" \
-        "${EMAIL_ARGS[@]}" \
+        ${EMAIL_ARGS[@]+"${EMAIL_ARGS[@]}"} \
         >> "$LOGFILE_ABS" 2>&1 || RUNLIST_RC=$?
     if [ "$RUNLIST_RC" -eq 0 ]; then
         RUNLIST_ARGS=(--runlist "$VARUS_DIR_ABS/Runlist.tsv")
@@ -122,14 +128,14 @@ varus index "$GENOME_ABS" \
 echo "[INFO] Running pyVARUS sampling loop..." >> "$LOGFILE_ABS"
 VARUS_RC=0
 varus run "${SPECIES_NAME:-local FASTQ libraries}" "$GENOME_ABS" \
-    "${RUNLIST_ARGS[@]}" \
-    "${FASTQ_ARGS[@]}" \
+    ${RUNLIST_ARGS[@]+"${RUNLIST_ARGS[@]}"} \
+    ${FASTQ_ARGS[@]+"${FASTQ_ARGS[@]}"} \
     --index   "$INDEX_DIR/hisatidx" \
     --outdir  "$VARUS_DIR_ABS" \
     --threads "$THREADS" \
     --max-batches "$MAX_BATCHES" \
     --keep-bam \
-    "${LOGAN_ARGS[@]}" \
+    ${LOGAN_ARGS[@]+"${LOGAN_ARGS[@]}"} \
     >> "$LOGFILE_ABS" 2>&1 || VARUS_RC=$?
 if [ "$VARUS_RC" -eq 4 ] && [ -s "$VARUS_DIR_ABS/VARUS.bam" ]; then
     echo "[WARNING] The StringTie assembly inside pyVARUS failed (exit status 4). BRAKER4 does not use it and continues with VARUS.bam." >> "$LOGFILE_ABS"
@@ -174,7 +180,7 @@ TOTAL_READS=$(samtools view -c "$SORTED_BAM" 2>/dev/null || echo 0)
         echo "Species: $SPECIES_NAME"
     fi
     if [ "$SRA_USED" -eq 1 ]; then
-        echo "SRA runs in runlist: $(tail -n +2 "$VARUS_DIR_ABS/Runlist.tsv" | wc -l)"
+        echo "SRA runs in runlist: $(tail -n +2 "$VARUS_DIR_ABS/Runlist.tsv" | wc -l | tr -d '[:space:]')"
     elif [ -n "$SPECIES_NAME" ]; then
         echo "SRA: no RNA-Seq runs found for this species"
     fi
@@ -185,4 +191,4 @@ TOTAL_READS=$(samtools view -c "$SORTED_BAM" 2>/dev/null || echo 0)
     echo "Total reads in BAM: $TOTAL_READS"
 } > "$(dirname "$OUTPUT_BAM_ABS")/varus_stats.txt"
 
-echo "[INFO] pyVARUS wrapper complete — $TOTAL_READS reads in $OUTPUT_BAM_ABS" >> "$LOGFILE_ABS"
+echo "[INFO] pyVARUS wrapper complete - $TOTAL_READS reads in $OUTPUT_BAM_ABS" >> "$LOGFILE_ABS"

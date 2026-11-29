@@ -70,7 +70,7 @@ rule prepare_genome:
         VERSIONS_FILE=output/{wildcards.sample}/software_versions.tsv
         mkdir -p $(dirname $VERSIONS_FILE)
         SM_VER=$(snakemake --version 2>/dev/null || python3 -c "import snakemake; print(snakemake.__version__)" 2>/dev/null || echo "unknown")
-        ( flock 9
+        ( if command -v flock >/dev/null 2>&1; then flock 9; fi
           printf "BRAKER4 pipeline\t%s\n" "{params.pipeline_version}" >> "$VERSIONS_FILE"
           printf "Snakemake\t%s\n" "$SM_VER" >> "$VERSIONS_FILE"
         ) 9>"$VERSIONS_FILE.lock"

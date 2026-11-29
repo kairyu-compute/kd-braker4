@@ -44,7 +44,7 @@ rule busco_genome:
         r"""
         set -euo pipefail
         source {script_dir}/tmp_dir.sh
-        OUTDIR_ABS=$(readlink -f {params.outdir})
+        OUTDIR_ABS=$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' {params.outdir})
         rm -rf "$OUTDIR_ABS/genome"
         finalDir=$OUTDIR_ABS
 
@@ -102,7 +102,7 @@ rule busco_genome:
         # Record software version
         VERSIONS_FILE=output/{wildcards.sample}/software_versions.tsv
         BUSCO_VER=$(busco --version 2>&1 | head -1 || echo "unknown")
-        ( flock 9; printf "BUSCO\t%s\n" "$BUSCO_VER" >> "$VERSIONS_FILE" ) 9>"$VERSIONS_FILE.lock"
+        ( if command -v flock >/dev/null 2>&1; then flock 9; fi; printf "BUSCO\t%s\n" "$BUSCO_VER" >> "$VERSIONS_FILE" ) 9>"$VERSIONS_FILE.lock"
 
         touch {output.done}
         """
@@ -198,7 +198,7 @@ rule busco_proteins:
         r"""
         set -euo pipefail
         source {script_dir}/tmp_dir.sh
-        OUTDIR_ABS=$(readlink -f {params.outdir})
+        OUTDIR_ABS=$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' {params.outdir})
         rm -rf "$OUTDIR_ABS/proteins"
         finalDir=$OUTDIR_ABS
 

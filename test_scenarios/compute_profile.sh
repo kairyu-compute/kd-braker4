@@ -3,7 +3,7 @@
 #
 # This file is the SINGLE SOURCE OF TRUTH for the SLURM/cores configuration
 # used by every scenario in test_scenarios/. Edit this file once to point the
-# tests at your own cluster — there is no need to touch the individual
+# tests at your own cluster - there is no need to touch the individual
 # scenario_*/run_test.sh files.
 #
 # Every variable below uses the ${VAR:-default} idiom so that an external

@@ -4,7 +4,7 @@
 Normalize CDS boundaries and validate gene structures in a GTF file.
 
 Fixes:
-- Stop codon included in CDS (GeneMark convention) — trims 3bp from terminal CDS
+- Stop codon included in CDS (GeneMark convention) - trims 3bp from terminal CDS
 - Validates all gene structures after trimming; discards broken genes
 - Reports transcripts with non-ATG start codons (BRAKER issue #283)
 - Reports transcripts with CDS not divisible by 3
@@ -206,7 +206,7 @@ def normalize_transcript(features, genome, log_messages, stop_codons=None):
     total_cds_len = sum(int(c[4]) - int(c[3]) + 1 for c in cds_features)
     if total_cds_len % 3 != 0:
         messages.append(f"WARNING {tx_id}: total CDS length {total_cds_len} not divisible by 3")
-        # Don't discard — this can happen with partial genes
+        # Don't discard - this can happen with partial genes
 
     # Check start codon (issue #283), read across CDS segments (#751)
     start_parts = codon_parts(cds_features, strand, at_end=False)

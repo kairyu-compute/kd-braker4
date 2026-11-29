@@ -5,7 +5,7 @@
 # enqueued). Everything else points back to the original files, and the
 # scripts that matter locate their helpers from the path they were called
 # with (gmetp.pl: FindBin $Bin, prothint.py: abspath(__file__),
-# spalnBatch.sh: readlink -f of its directory), so they pick up the copy.
+# spalnBatch.sh: python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' of its directory), so they pick up the copy.
 #
 # super.pl is also replaced, by a patched copy (#110): it writes the number
 # of introns into the third column of set.out, where parse_set.pl expects
@@ -27,17 +27,17 @@ if [ $# -lt 1 ] || [ $# -gt 2 ]; then
     exit 1
 fi
 
-script_dir=$(dirname "$(readlink -f "$0")")
+script_dir=$(dirname "$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$0")")
 dispatcher=$script_dir/spaln_dispatcher.py
 
 if [ $# -eq 2 ]; then
-    src=$(readlink -f "$2")
+    src=$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$2")
 else
     # gmetp.pl is on PATH in the BRAKER3 container; without it, fall back to
     # the container's install location instead of resolving to "." (#75).
     gmetp=$(command -v gmetp.pl || true)
     if [ -n "$gmetp" ]; then
-        src=$(dirname "$(readlink -f "$gmetp")")
+        src=$(dirname "$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$gmetp")")
     elif [ -f /opt/ETP/bin/gmetp.pl ]; then
         src=/opt/ETP/bin
     else
@@ -60,7 +60,7 @@ if [ -e "$1" ]; then
     rm -rf "$1"
 fi
 mkdir -p "$1"
-dest=$(readlink -f "$1")
+dest=$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$1")
 touch "$dest/.prothint_shadow"
 
 # link_all_but <src_dir> <dest_dir> <entry>: real <dest_dir> holding

@@ -176,12 +176,13 @@ config['slurm_args'] = {
 # Singularity runtime, and downsample_training_genes, convert_to_genbank and
 # run_tsebra were OOM-killed before their shell ran. Use at least 8 GB (never
 # more than the node has) and grow with each --restart-times attempt.
-SINGLE_THREAD_MIN_MEM_MB = 8000
+SINGLE_THREAD_MIN_MEM_MB = int(os.environ.get('BRAKER4_SINGLE_THREAD_MIN_MEM_MB', '8000'))
 def mem_single_thread(wildcards, attempt):
     if config['slurm_args']['skip_mem']:
         return 0
     node = config['slurm_args']['mem_of_node']
-    base = max(node // config['slurm_args']['cpus_per_task'], SINGLE_THREAD_MIN_MEM_MB)
+    min_mb = min(SINGLE_THREAD_MIN_MEM_MB, node) if node > 0 else SINGLE_THREAD_MIN_MEM_MB
+    base = max(node // max(1, config['slurm_args']['cpus_per_task']), min_mb)
     return min(base * attempt, node)
 
 # Warn only in the main process; SLURM job steps re-parse this file with the
@@ -326,14 +327,14 @@ config['translation_table'] = config_parser.getint(
 )
 # GeneMark-ES (gmes_petap.pl) inside the teambraker/braker3 container
 # hard-rejects any genetic code except 1, 6, and 29. Verified at gmes_petap.pl
-# sub CheckGcode — it exits with "error, input genetic code X is not supported"
+# sub CheckGcode - it exits with "error, input genetic code X is not supported"
 # for anything else. Reject other codes at config-parse time so the failure
 # is immediate with a clear explanation, instead of wasting compute on
 # upstream rules that would eventually crash at GeneMark.
 #
 # Note: braker.pl itself nominally accepts tables 6, 10, 12, 25, 26, 27, 28,
 # 29, 30, 31 at its top-level check, but the downstream gmes_petap.pl
-# invocation would crash for any of 10/12/25/26/27/28/30/31 — so braker.pl's
+# invocation would crash for any of 10/12/25/26/27/28/30/31 - so braker.pl's
 # broader acceptance list is effectively a braker.pl bug we deliberately do
 # not replicate here. See BRAKER_PARITY_AUDIT.md finding #15.
 #
@@ -367,7 +368,7 @@ config['allow_hinted_splicesites'] = config_parser.get(
 # splits the genome into chunks of `augustus_chunksize` bp with `augustus_overlap`
 # bp shared between adjacent chunks for de-duplication by join_aug_pred.pl. If a
 # gene is longer than the overlap, the two halves on adjacent chunks cannot be
-# reconciled — so the overlap must exceed the longest expected gene.
+# reconciled - so the overlap must exceed the longest expected gene.
 #
 # Defaults:
 #   augustus_chunksize = 3000000  (BRAKER4 deviation; braker.pl uses 2500000)

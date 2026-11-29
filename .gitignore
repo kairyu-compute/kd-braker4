@@ -71,3 +71,10 @@ graphify-out/*
 
 # Site-specific settings of the HPC test scenarios (storage paths of a cluster)
 test_scenarios/site_profile.sh
+
+# KelpieGene local dev artifacts
+.venv/
+*.egg-info/
+dist/
+.pytest_cache/
+__pycache__/

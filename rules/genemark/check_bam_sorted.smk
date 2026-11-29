@@ -69,7 +69,7 @@ rule check_bam_sorted:
             echo "BAM file {input.bam} header indicates coordinate-sorted" >> {log}
 
             # Try to create a symlink and index it
-            ln -sf $(readlink -f {input.bam}) {output.bam} 2>> {log}
+            ln -sf $(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' {input.bam}) {output.bam} 2>> {log}
 
             # Test if we can index it
             if samtools index -c -@ {threads} {output.bam} 2>> {log}; then
