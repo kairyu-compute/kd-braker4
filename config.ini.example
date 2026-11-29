@@ -1,0 +1,185 @@
+; BRAKER4 configuration template.
+; Copy this file to config.ini in your working directory and adjust the values.
+;
+; Comments must start at the beginning of a line (# or ;).
+; Inline comments after a value are also accepted by BRAKER4, but some
+; third-party INI parsers do not support them, so this template keeps comments
+; on separate lines for maximum compatibility.
+;
+; Every key in [PARAMS] and [SLURM_ARGS] can also be overridden at runtime via
+; an environment variable named BRAKER4_<KEY_UPPER>, e.g.:
+;   export BRAKER4_MAX_RUNTIME=240
+; Environment variables win over values set in this file.
+; The path to the config file itself can be overridden with:
+;   export BRAKER4_CONFIG=/path/to/another.ini
+
+[paths]
+samples_file = samples.csv
+augustus_config_path = augustus_config
+; Node-local scratch root for the rules that write many or large temporary
+; files (GeneMark, ProtHint, AUGUSTUS prediction and optimization, BUSCO,
+; compleasm, VARUS, alignment and BAM sorting, SRA downloads, hint merging,
+; best_by_compleasm, FEELnc, FANTASIA, and repeat masking unless use_dev_shm
+; = 1). Each job works in a private
+; directory under it and copies only the kept files to output/<sample>/.
+; Empty: each job's $TMPDIR, else /tmp. A job that finds less free space
+; than it needs works in output/<sample>/ instead and says so with a
+; WARNING in its log. A path set here must exist on every compute node.
+; tmp_dir =
+; busco_download_path = /path/to/busco_downloads
+; compleasm_download_path = /path/to/compleasm_downloads
+; rfam_cm = /path/to/Rfam.cm          ; required when run_ncrna = 1
+; rfam_clanin = /path/to/Rfam.clanin  ; required when run_ncrna = 1
+; rfam_path = /path/to/rfam           ; legacy alternative: directory containing both files
+
+[containers]
+; All container images default to their docker:// URIs (see Snakefile for the
+; exact defaults) and are pulled on first use. Only set a key here to override
+; the default — e.g. to pin a different tag or use a pre-downloaded SIF file:
+;   braker3_image = /path/to/braker3_v3.0.10.sif
+;   braker3_image = docker://teambraker/braker3:devel
+;
+;braker3_image = docker://teambraker/braker3:v3.1.3
+;minimap2_image = docker://katharinahoff/minimap-minisplice:v0.1
+;minisplice_image = docker://katharinahoff/minimap-minisplice:v0.1
+;red_image = docker://quay.io/biocontainers/red:2018.09.10--h9948957_3
+;gffcompare_image = docker://quay.io/biocontainers/gffcompare:0.12.6--h9f5acd7_1
+;agat_image = docker://quay.io/biocontainers/agat:1.4.1--pl5321hdfd78af_0
+;pybarrnap_image = docker://quay.io/biocontainers/pybarrnap:0.5.1--pyhdfd78af_0
+;busco_image = docker://ezlabgva/busco:v6.1.0_cv2
+;omark_image = docker://quay.io/biocontainers/omark:0.4.1--pyh7e72e81_0
+;tetools_image = docker://dfam/tetools:latest
+;varus_image = docker://gaiusaugustus/pyvarus:v2.1.3
+;trnascan_image = docker://quay.io/biocontainers/trnascan-se:2.0.12--pl5321h031d066_0
+;feelnc_image = docker://quay.io/biocontainers/feelnc:0.2--pl526_0
+;infernal_image = docker://quay.io/biocontainers/infernal:1.1.5--pl5321h031d066_2
+
+[PARAMS]
+; Set to 1 for fungal genomes (GeneMark uses branch point model).
+fungus = 0
+; Skip contigs shorter than this length (bp).
+min_contig = 10000
+; Maximum intergenic region length for GeneMark.
+; LEAVE THIS COMMENTED OUT on real genomes — GeneMark chooses an appropriate value automatically.
+; Only uncomment for tiny test genomes (e.g. gm_max_intergenic = 10000).
+; gm_max_intergenic = 10000
+; Currently has no effect: BRAKER4 does not read this key. VARUS runs for every
+; sample that has both varus_genus and varus_species filled in samples.csv.
+use_varus = 0
+; Set to 1 to let pyVARUS run its Logan pre-screen before sampling (default 0:
+; plain online sampling, as used for the benchmark BAMs).
+varus_logan = 0
+; Set to 1 to let pyVARUS (>= 2.1.0) sample batches of reads from the local FASTQ
+; libraries (fastq_r1, fastq_r2) instead of aligning them in full with HISAT2.
+; Files must be gzip-compressed (*.fastq.gz or *.fq.gz). For very large local
+; RNA-Seq data sets. Default 0.
+varus_fastq = 0
+; Upper bound on the number of batches (50,000 read pairs each) of one pyVARUS
+; run, for SRA and local sampling (default 1000, at most 50 million read pairs).
+varus_max_batches = 1000
+; Set to 1 to skip AUGUSTUS parameter optimization (saves time on large genomes).
+skip_optimize_augustus = 0
+; Set to 1 to disable single-exon training-gene downsampling.
+skip_single_exon_downsampling = 0
+; Poisson lambda for single-exon downsampling (lower = more aggressive).
+downsampling_lambda = 2
+; Skip the downsampling when at least this percentage of the candidate
+; training genes are single-exon (code default: 95).
+downsampling_single_exon_skip_threshold = 95
+; Drop single-exon genes without start- or stop-codon hint support in TSEBRA:
+; auto = only for genomes > 300 Mbp, 1 = always, 0 = never.
+filter_single_exon_genes = auto
+; Set to 1 to use /dev/shm for temp files (faster I/O on systems with large RAM).
+use_dev_shm = 0
+; Set to 0 to exclude BUSCO CDSpart hints from the AUGUSTUS hintsfile
+; (compleasm still runs for completeness assessment).
+use_compleasm_hints = 1
+; Set to 1 to skip the full BUSCO pipeline (slower than compleasm).
+skip_busco = 0
+; Set to 1 to run OMArk (requires LUCA.h5 database, ~8.8 GB; see [OMARK] below).
+run_omark = 0
+; Genetic code table: 1 = standard, 6 = ciliate (TGA is the only stop codon). Other tables are refused; 6 works in ES/ET/EP mode only.
+translation_table = 1
+; GC donor splice site probability for GeneMark (ES/EP modes).
+gc_donor = 0.001
+; Non-canonical splice sites passed to AUGUSTUS and kept in the ET-mode
+; RNA-Seq intron hints (comma-separated).
+allow_hinted_splicesites = gcag,atac
+; Genome chunk size (bp) for parallel AUGUSTUS prediction.
+augustus_chunksize = 3000000
+; Overlap (bp) between adjacent AUGUSTUS chunks.
+augustus_overlap = 500000
+; Set to 1 to annotate ncRNAs (tRNA, snoRNA, miRNA, lncRNA).
+run_ncrna = 0
+; Set to 1 to keep only tRNAs that pass tRNAscan-SE's EukHighConfidenceFilter
+; (removes pseudogenes and tRNA-derived SINEs; recommended for vertebrates).
+trnascan_high_confidence_filter = 0
+; Set to 0 to disable the rescue of dropped BUSCO genes after TSEBRA merge.
+run_best_by_compleasm = 1
+; Repeat masking engine: "repeatmasker" (default) or "red" (faster, less detailed).
+masking_tool = repeatmasker
+; Set to 1 to score splice sites with minisplice before minimap2 (IsoSeq mode only).
+use_minisplice = 0
+; Set to 1 to keep all intermediate files (useful for debugging, uses extra disk).
+no_cleanup = 0
+; Automatic mode fallback: a sample with too little evidence for its mode
+; continues in the next simpler mode instead of failing (ETP -> EP -> ES,
+; ET -> ES; the report says so). Set to 0 to fail instead.
+auto_mode_fallback = 1
+; 0: only a GeneMark run that really failed triggers the fallback.
+; Greater than 0: also check the intron hints before GeneMark-ET, -ETP and
+; -EP; fewer than this number with enough multiplicity (RNA-Seq >= 10,
+; proteins >= 4) change the mode without trying GeneMark. braker.pl warns
+; below 150.
+fallback_min_introns = 0
+
+[fantasia]
+; Optional functional annotation with FANTASIA-Lite (GPU validated on A100).
+; OFF by default. Set enable = 1 and fill in the paths below to activate.
+enable = 0
+; gpu (default): ProtT5 on one GPU (partition = a GPU partition, gpus).
+; cpu: ProtT5 on cpus_per_task cores, no GPU requested, much slower
+;      (partition = a CPU partition; allow a longer max_runtime).
+; device = gpu
+; Pull the container image with:
+;   singularity pull fantasia_lite.sif docker://katharinahoff/fantasia_for_brain:lite.v1.0.0
+; sif = /path/to/fantasia_lite.sif
+; hf_cache_dir = /path/to/huggingface_cache
+; Download the lookup bundle from https://zenodo.org/records/17720428 (fantasia_lite_data_folder.zip)
+; and extract it; set lookup_dir to the extracted directory.
+; lookup_dir = /path/to/fantasia_lite_data_folder
+; partition = gpu
+; gpus = 1                ; device = gpu only
+; mem_mb = 25000
+; cpus_per_task = 16
+; max_runtime = 1440
+; min_score = 0.5
+; additional_params =
+
+[OMARK]
+; OMAmer database path (required when run_omark = 1 in [PARAMS]).
+; omamer_db = /path/to/LUCA.h5
+; Directory with the NCBI taxonomy for OMArk (ete3): taxa.sqlite, or
+; taxdump.tar.gz (https://ftp.ncbi.nih.gov/pub/taxonomy/taxdump.tar.gz) from
+; which the first OMArk job builds taxa.sqlite there (directory must be
+; writable then; about 6 minutes, 3 GB memory). Required on HPC clusters where
+; compute nodes have no internet access. Auto-detected from shared_data/ete_taxa/
+; if not set.
+; ete_taxa_path = /path/to/shared_data/ete_taxa
+
+[SLURM_ARGS]
+; Per-job resources for --executor slurm. cpus_per_task also sets the thread
+; count of the multithreaded rules in local and single-allocation runs. If the
+; key is missing, it falls back to snakemake --cores (or 1). Adjust to match
+; your cluster's available resources.
+cpus_per_task = 48
+; Total node memory in MB (value in this template: 120000). If the key is
+; missing, the code default is 16000.
+mem_of_node = 120000
+; Maximum walltime in minutes. The value in this template is 4320 (72 hours).
+; If the key is missing, the code default is 60 minutes.
+max_runtime = 4320
+; Set to 1 to omit --mem from all sbatch submissions (for clusters that do
+; not enforce memory accounting). When 1, mem_mb is set to 0 for all rules,
+; which causes the snakemake-executor-plugin-slurm to skip the --mem flag.
+; skip_mem_request = 0
