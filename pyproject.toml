@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "kelpiegene"
-version = "0.1.0rc1"
+version = "0.1.0rc2"
 description = "Kairyu Bio ARM64 and RAM-aware downstream flavor of Gaius-Augustus/BRAKER4"
 readme = "README.md"
 license = {text = "MIT"}

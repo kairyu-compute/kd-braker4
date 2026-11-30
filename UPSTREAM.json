@@ -1,6 +1,6 @@
 {
   "package": "kelpiegene",
-  "version": "0.1.0rc1",
+  "version": "0.1.0rc2",
   "upstream_name": "BRAKER4",
   "upstream_repo": "https://github.com/Gaius-Augustus/BRAKER4",
   "upstream_branch": "main",

@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use KelpieGene, please cite upstream BRAKER4, BRAKER3, AUGUSTUS, TSEBRA, and GeneMark as applicable."
 title: "KelpieGene: ARM64 and RAM-aware Kairyu Bio flavor of BRAKER4"
-version: "0.1.0rc1"
+version: "0.1.0rc2"
 license: "MIT"
 repository-code: "https://github.com/kairyu-compute/kelpiegene"
 authors:

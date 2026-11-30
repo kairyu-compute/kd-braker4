@@ -17,6 +17,7 @@ from .memory import (
     GIB,
     MIB,
     compute_workflow_budget,
+    parse_memory_size,
     render_env_overrides,
     render_snakemake_profile_yaml,
 )
@@ -329,28 +330,37 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
 
-    if args.doctor:
-        k_dirs = [Path(d) for d in args.kairyu_bin_dir]
-        report = run_doctor(
-            memory_budget=args.memory_budget,
-            scratch_budget=args.scratch_budget,
-            scratch_dir=args.scratch_dir,
-            kairyu_bin_dirs=k_dirs,
-            sanitize_paths=True,
-        )
-        if args.json:
-            print(json.dumps(report, indent=2))
-        else:
-            _print_doctor_human(report)
-        return 0
+    try:
+        if args.doctor:
+            k_dirs = [Path(d) for d in args.kairyu_bin_dir]
+            report = run_doctor(
+                memory_budget=args.memory_budget,
+                scratch_budget=args.scratch_budget,
+                scratch_dir=args.scratch_dir,
+                kairyu_bin_dirs=k_dirs,
+                sanitize_paths=True,
+            )
+            if args.json:
+                print(json.dumps(report, indent=2))
+            else:
+                _print_doctor_human(report)
+            return 0
 
-    if args.subcommand in ("plan", "run"):
-        # Merge top-level defaults when subcommand options are omitted.
-        if args.memory_budget is None:
-            args.memory_budget = os.environ.get("KAIRYU_MEMORY_BUDGET", "auto")
-        if args.scratch_budget is None:
-            args.scratch_budget = "auto"
-        return _handle_workflow(args, execute=(args.subcommand == "run"))
+        if args.subcommand in ("plan", "run"):
+            # Merge top-level defaults when subcommand options are omitted.
+            if args.memory_budget is None:
+                args.memory_budget = os.environ.get("KAIRYU_MEMORY_BUDGET", "auto")
+            if args.scratch_budget is None:
+                args.scratch_budget = "auto"
+            return _handle_workflow(args, execute=(args.subcommand == "run"))
+
+        if args.memory_budget and str(args.memory_budget).strip().lower() != "auto":
+            parse_memory_size(args.memory_budget)
+        if args.scratch_budget and str(args.scratch_budget).strip().lower() != "auto":
+            parse_memory_size(args.scratch_budget)
+    except ValueError as exc:
+        print(f"kd-braker4: ERROR: {exc}", file=sys.stderr)
+        return 2
 
     parser.print_help()
     return 0

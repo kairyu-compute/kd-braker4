@@ -359,3 +359,52 @@ def test_real_snakemake_dag_dry_run_ep_and_es(tmp_path: Path) -> None:
     assert "Building DAG of jobs" in combined_es
     assert "run_masking" in combined_es
     assert "run_augustus_hints" in combined_es
+
+
+def test_kd_prefixed_sibling_resolution_and_invalid_memory_budget_cli(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    kd_dir = tmp_path / "kd_only_bin"
+    legacy_dir = tmp_path / "legacy_bin"
+    for name in (
+        "kd-augustus",
+        "kd-miniprot",
+        "kd-gffread",
+        "kd-samtools",
+        "kd-bedtools",
+        "kd-repeatmasker",
+        "kd-repeatmodeler",
+        "kd-trf",
+        "kd-minimap2",
+    ):
+        _make_exec(kd_dir / name, "#!/usr/bin/env bash\necho ok\n")
+    _make_exec(legacy_dir / "whippetmap", "#!/usr/bin/env bash\necho legacy\n")
+
+    # kd-* names resolve cleanly on a kd-only PATH and take precedence over legacy names
+    resolved = resolve_tools(env={"PATH": f"{kd_dir}{os.pathsep}{legacy_dir}"})
+    by_name = {t.upstream_name: t for t in resolved}
+    for up, kd_bin in (
+        ("augustus", "kd-augustus"),
+        ("miniprot", "kd-miniprot"),
+        ("gffread", "kd-gffread"),
+        ("samtools", "kd-samtools"),
+        ("bedtools", "kd-bedtools"),
+        ("RepeatMasker", "kd-repeatmasker"),
+        ("RepeatModeler", "kd-repeatmodeler"),
+        ("trf", "kd-trf"),
+        ("minimap2", "kd-minimap2"),
+    ):
+        assert by_name[up].source == "kairyu"
+        assert by_name[up].executable is not None
+        assert Path(by_name[up].executable).name == kd_bin
+
+    # Invalid --memory-budget exits 2 with a clean stderr error and zero traceback
+    for bad_argv in (
+        ["--memory-budget", "bogus_xyz", "--doctor"],
+        ["--memory-budget", "bogus_xyz"],
+    ):
+        rc = cli_main(bad_argv)
+        captured = capsys.readouterr()
+        assert rc == 2
+        assert "Traceback" not in captured.err
+        assert "ERROR" in captured.err

@@ -31,38 +31,68 @@ class ToolSpec:
     role: str
     supports_memory_budget: bool = False
     memory_budget_env: Optional[str] = None
+    legacy_kairyu_names: Tuple[str, ...] = ()
 
 
 TOOL_SPECS: Tuple[ToolSpec, ...] = (
-    ToolSpec("augustus", "briardgene", "Ab initio and hint-guided eukaryotic gene prediction"),
+    ToolSpec(
+        "augustus",
+        "kd-augustus",
+        "Ab initio and hint-guided eukaryotic gene prediction",
+        legacy_kairyu_names=("briardgene",),
+    ),
     ToolSpec(
         "miniprot",
-        "vizslaprot",
+        "kd-miniprot",
         "Protein-to-genome spliced alignment",
         supports_memory_budget=True,
+        legacy_kairyu_names=("vizslaprot",),
     ),
-    ToolSpec("gffread", "spitzgff", "GFF/GTF validation, normalization, and FASTA extraction"),
-    ToolSpec("samtools", "colliebam", "BAM/SAM sorting, indexing, and alignment statistics"),
+    ToolSpec(
+        "gffread",
+        "kd-gffread",
+        "GFF/GTF validation, normalization, and FASTA extraction",
+        legacy_kairyu_names=("spitzgff",),
+    ),
+    ToolSpec(
+        "samtools",
+        "kd-samtools",
+        "BAM/SAM sorting, indexing, and alignment statistics",
+        legacy_kairyu_names=("colliebam",),
+    ),
     ToolSpec(
         "bedtools",
-        "sheltiebed",
+        "kd-bedtools",
         "Genomic interval operations",
         supports_memory_budget=False,
         memory_budget_env="SHELTIEBED_MEMORY_BUDGET",
+        legacy_kairyu_names=("sheltiebed",),
     ),
-    ToolSpec("RepeatMasker", "pumimask", "Repeat soft-masking"),
-    ToolSpec("RepeatModeler", "mudirepeat", "De novo repeat family modeling"),
+    ToolSpec(
+        "RepeatMasker",
+        "kd-repeatmasker",
+        "Repeat soft-masking",
+        legacy_kairyu_names=("pumimask",),
+    ),
+    ToolSpec(
+        "RepeatModeler",
+        "kd-repeatmodeler",
+        "De novo repeat family modeling",
+        legacy_kairyu_names=("mudirepeat",),
+    ),
     ToolSpec(
         "trf",
-        "tollertr",
+        "kd-trf",
         "Tandem repeat finding and masking",
         supports_memory_budget=True,
+        legacy_kairyu_names=("tollertr",),
     ),
     ToolSpec(
         "minimap2",
-        "whippetmap",
+        "kd-minimap2",
         "Long-read IsoSeq alignment",
         supports_memory_budget=True,
+        legacy_kairyu_names=("whippetmap",),
     ),
     ToolSpec("rmblastn", "rmblastn", "RMBlast repeat search engine"),
 )
@@ -163,7 +193,12 @@ def resolve_tools(
 
     resolved: List[ResolvedTool] = []
     for spec in TOOL_SPECS:
-        k_exec = _find_in_dirs(spec.kairyu_name, extra_dirs, env_path)
+        k_exec: Optional[str] = None
+        if spec.kairyu_name != spec.upstream_name:
+            for cand_name in (spec.kairyu_name,) + spec.legacy_kairyu_names:
+                k_exec = _find_in_dirs(cand_name, extra_dirs, env_path)
+                if k_exec:
+                    break
         if k_exec and spec.kairyu_name != spec.upstream_name:
             resolved.append(
                 ResolvedTool(
